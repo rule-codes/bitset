@@ -1,0 +1,8 @@
+description: "Packed-bit integer sets with set algebra, relations, and result-builder construction for Swift."
+topics:
+  - primitives
+  - bitset
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
