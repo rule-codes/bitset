@@ -12,9 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Bitset", targets: ["Bitset"]),
-        .library(name: "Bitset Foundation Integration", targets: ["Bitset Foundation Integration"]),
-        .library(name: "Bitset Test Support", targets: ["Bitset Test Support"]),
+        .library(name: "Bitset", targets: ["Bitset"])
     ],
     dependencies: [
         .package(
@@ -35,27 +33,11 @@ let package = Package(
             path: "Sources/Bitset"
         ),
 
-        .target(
-            name: "Bitset Foundation Integration",
-            dependencies: [
-                .target(name: "Bitset")
-            ],
-            path: "Sources/Bitset Foundation Integration"
-        ),
-        .target(
-            name: "Bitset Test Support",
-            dependencies: [
-                .target(name: "Bitset"),
-                .product(name: "Sequence Test Support", package: "sequence"),
-            ],
-            path: "Tests/Support"
-        ),
         .testTarget(
             name: "Bitset Tests",
             dependencies: [
                 .product(name: "Iterator", package: "iterator"),
                 .target(name: "Bitset"),
-                .target(name: "Bitset Test Support"),
             ],
             path: "Tests/Bitset Tests"
         ),
