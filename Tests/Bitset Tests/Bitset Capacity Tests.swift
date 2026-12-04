@@ -36,7 +36,7 @@ extension `Bitset Capacity Tests` {
         func `allocated capacity excludes padding bits across word boundaries`(_ capacity: Int) throws {
             var dynamic = try Bitset(capacity: capacity)
             var fixed = try Bitset.Fixed(capacity: capacity)
-            for member in 0..<capacity {
+            try (0..<capacity).forEach { member in
                 try dynamic.insert(member)
                 try fixed.insert(member)
             }
