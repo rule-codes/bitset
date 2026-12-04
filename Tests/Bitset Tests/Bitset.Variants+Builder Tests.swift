@@ -35,7 +35,7 @@ extension `Bitset.Fixed Tests` {
     struct `Fixed bitset builders enforce their capacity boundary` {
         @Test
         func `fixed builders retain members within their capacity`() throws {
-            let b = try Bitset.Fixed(capacity: 16) {
+            let b = try Bitset.Fixed(capacity: Cardinal(16)) {
                 1
                 5
                 10
@@ -46,7 +46,7 @@ extension `Bitset.Fixed Tests` {
         @Test
         func `fixed builders reject members beyond their capacity`() {
             do throws(Bitset.Fixed.Error) {
-                _ = try Bitset.Fixed(capacity: 8) {
+                _ = try Bitset.Fixed(capacity: Cardinal(8)) {
                     1
                     100
                 }

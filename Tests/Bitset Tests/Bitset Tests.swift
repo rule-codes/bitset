@@ -339,8 +339,8 @@ extension `Bitset Tests` {
 
         @Test
         func `equal members compare equal across different capacities`() throws {
-            var a = try Bitset(capacity: 8)
-            var b = try Bitset(capacity: 1000)
+            var a = try Bitset(capacity: Cardinal(UInt(bitPattern: 8)))
+            var b = try Bitset(capacity: Cardinal(UInt(bitPattern: 1000)))
             try a.insert(1)
             try a.insert(5)
             try b.insert(1)
@@ -372,7 +372,7 @@ extension `Bitset Tests` {
             try a.remove(500)
 
             let b = Bitset()
-            let c = try Bitset(capacity: 64)
+            let c = try Bitset(capacity: Cardinal(UInt(bitPattern: 64)))
 
             #expect(a == b)
             #expect(a == c)

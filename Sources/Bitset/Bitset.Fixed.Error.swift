@@ -3,7 +3,7 @@ extension Bitset.Fixed {
 
         case bounds(Bounds)
 
-        case invalidCapacity(InvalidCapacity)
+        case invalidCapacity(Capacity)
 
         case overflow(Overflow)
     }

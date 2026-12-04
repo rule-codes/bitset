@@ -3,7 +3,7 @@ extension Bitset {
 
         case bounds(Bounds)
 
-        case invalidCapacity(InvalidCapacity)
+        case invalidCapacity(Capacity)
     }
 }
 
