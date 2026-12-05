@@ -1,3 +1,6 @@
+public import Cardinal
+public import Ordinal
+
 extension Bitset {
 
     public struct Fixed: Sendable {
@@ -7,7 +10,23 @@ extension Bitset {
         public let capacity: Int
 
         @inlinable
+        public init(capacity: Cardinal) throws(Bitset.Fixed.Error) {
+            try self.init(bits: Int(bitPattern: capacity))
+        }
+
+        @available(
+            *,
+            deprecated,
+            message: "rewrite: .init(capacity: Cardinal(UInt(bitPattern: $0)))"
+        )
+        @_disfavoredOverload
+        @inlinable
         public init(capacity: Int) throws(Bitset.Fixed.Error) {
+            try self.init(bits: capacity)
+        }
+
+        @usableFromInline
+        init(bits capacity: Int) throws(Bitset.Fixed.Error) {
             guard capacity >= 0 else {
                 throw .invalidCapacity(.init())
             }
@@ -52,7 +71,23 @@ extension Bitset.Fixed {
 extension Bitset.Fixed {
 
     @inlinable
+    public func contains(_ member: Ordinal) -> Bool {
+        contains(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: contains(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
     public func contains(_ member: Int) -> Bool {
+        contains(bit: member)
+    }
+
+    @usableFromInline
+    func contains(bit member: Int) -> Bool {
         guard member >= 0 && member < capacity else { return false }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -65,12 +100,30 @@ extension Bitset.Fixed {
 
     @inlinable
     @discardableResult
+    public mutating func insert(_ member: Ordinal) throws(Bitset.Fixed.Error) -> Bool {
+        try insert(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: insert(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
+    @discardableResult
     public mutating func insert(_ member: Int) throws(Bitset.Fixed.Error) -> Bool {
+        try insert(bit: member)
+    }
+
+    @usableFromInline
+    @discardableResult
+    mutating func insert(bit member: Int) throws(Bitset.Fixed.Error) -> Bool {
         guard member >= 0 && member < capacity else {
             if member >= capacity {
                 throw .overflow(.init())
             }
-            throw .bounds(.init(member: member, capacity: capacity))
+            throw .bounds(.init(bit: member, capacity: capacity))
         }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -82,9 +135,27 @@ extension Bitset.Fixed {
 
     @inlinable
     @discardableResult
+    public mutating func remove(_ member: Ordinal) throws(Bitset.Fixed.Error) -> Bool {
+        try remove(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: remove(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
+    @discardableResult
     public mutating func remove(_ member: Int) throws(Bitset.Fixed.Error) -> Bool {
+        try remove(bit: member)
+    }
+
+    @usableFromInline
+    @discardableResult
+    mutating func remove(bit member: Int) throws(Bitset.Fixed.Error) -> Bool {
         guard member >= 0 && member < capacity else {
-            throw .bounds(.init(member: member, capacity: capacity))
+            throw .bounds(.init(bit: member, capacity: capacity))
         }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -133,5 +204,37 @@ extension Bitset.Fixed: Swift::Hashable {
     public func hash(into hasher: inout Hasher) {
         hasher.combine(capacity)
         hasher.combine(storage)
+    }
+}
+
+extension Bitset.Fixed {
+
+    public init(
+        capacity: Cardinal,
+        @Bitset.Builder _ builder: () -> [Int]
+    ) throws(Bitset.Fixed.Error) {
+        try self.init(capacity: capacity)
+        try insert(bits: builder())
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: .init(capacity: Cardinal(UInt(bitPattern: $0)), $1)"
+    )
+    @_disfavoredOverload
+    public init(
+        capacity: Int,
+        @Bitset.Builder _ builder: () -> [Int]
+    ) throws(Bitset.Fixed.Error) {
+        try self.init(bits: capacity)
+        try insert(bits: builder())
+    }
+
+    @usableFromInline
+    mutating func insert(bits members: [Int]) throws(Bitset.Fixed.Error) {
+        for member in members {
+            _ = try insert(bit: member)
+        }
     }
 }

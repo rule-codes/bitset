@@ -16,7 +16,11 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/rule-codes/sequence",
+            url: "https://github.com/rule-codes/cardinal",
+            branch: "main"
+        ),
+        .package(
+            url: "https://github.com/rule-codes/ordinal",
             branch: "main"
         ),
         .package(
@@ -28,7 +32,9 @@ let package = Package(
         .target(
             name: "Bitset",
             dependencies: [
-                .product(name: "Iterator", package: "iterator")
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Iterator", package: "iterator"),
+                .product(name: "Ordinal", package: "ordinal"),
             ],
             path: "Sources/Bitset"
         ),

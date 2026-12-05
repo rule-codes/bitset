@@ -1,3 +1,5 @@
+public import Ordinal
+
 extension Bitset {
 
     public struct Static<let wordCount: Int>: Sendable {
@@ -46,17 +48,30 @@ extension Bitset.Static {
 
     @inlinable
     public var isEmpty: Bool {
-        for i in 0..<wordCount {
-            if storage[i] != 0 { return false }
-        }
-        return true
+        !(0..<wordCount).contains { storage[$0] != 0 }
     }
 }
 
 extension Bitset.Static {
 
     @inlinable
+    public func contains(_ member: Ordinal) -> Bool {
+        contains(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: contains(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
     public func contains(_ member: Int) -> Bool {
+        contains(bit: member)
+    }
+
+    @usableFromInline
+    func contains(bit member: Int) -> Bool {
         guard member >= 0 && member < Self.capacity else { return false }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -69,12 +84,30 @@ extension Bitset.Static {
 
     @inlinable
     @discardableResult
+    public mutating func insert(_ member: Ordinal) throws(Bitset.Static<wordCount>.Error) -> Bool {
+        try insert(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: insert(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
+    @discardableResult
     public mutating func insert(_ member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
+        try insert(bit: member)
+    }
+
+    @usableFromInline
+    @discardableResult
+    mutating func insert(bit member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
         guard member >= 0 && member < Self.capacity else {
             if member >= Self.capacity {
                 throw .overflow(.init())
             }
-            throw .bounds(.init(member: member, capacity: Self.capacity))
+            throw .bounds(.init(bit: member, capacity: Self.capacity))
         }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -86,9 +119,27 @@ extension Bitset.Static {
 
     @inlinable
     @discardableResult
+    public mutating func remove(_ member: Ordinal) throws(Bitset.Static<wordCount>.Error) -> Bool {
+        try remove(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: remove(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
+    @discardableResult
     public mutating func remove(_ member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
+        try remove(bit: member)
+    }
+
+    @usableFromInline
+    @discardableResult
+    mutating func remove(bit member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
         guard member >= 0 && member < Self.capacity else {
-            throw .bounds(.init(member: member, capacity: Self.capacity))
+            throw .bounds(.init(bit: member, capacity: Self.capacity))
         }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -126,10 +177,7 @@ extension Bitset.Static: Swift::Equatable {
 
     @inlinable
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        for i in 0..<wordCount {
-            if lhs.storage[i] != rhs.storage[i] { return false }
-        }
-        return true
+        !(0..<wordCount).contains { lhs.storage[$0] != rhs.storage[$0] }
     }
 }
 
@@ -139,6 +187,19 @@ extension Bitset.Static: Swift::Hashable {
     public func hash(into hasher: inout Hasher) {
         (0..<wordCount).forEach { i in
             hasher.combine(storage[i])
+        }
+    }
+}
+
+extension Bitset.Static {
+
+    public init(
+        @Bitset.Builder _ builder: () -> [Int]
+    ) throws(Bitset.Static<wordCount>.Error) {
+        let members = builder()
+        self.init()
+        for member in members {
+            _ = try insert(bit: member)
         }
     }
 }

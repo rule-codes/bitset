@@ -23,27 +23,27 @@ extension `Bitset Differential Tests` {
         func `mixed mutations preserve membership across dynamic fixed and static storage`(
             _ seed: UInt64
         ) throws {
-            var dynamic = try Bitset(capacity: 192)
-            var fixed = try Bitset.Fixed(capacity: 192)
+            var dynamic = try Bitset(capacity: Cardinal(UInt(bitPattern: 192)))
+            var fixed = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: 192)))
             var inline = Bitset.Static<3>()
             var expected: Set<Int> = []
             var state = seed
-            for step in 0..<600 {
+            try (0..<600).forEach { step in
                 state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
                 let member = Int((state >> 16) % 192)
                 if state & 4 == 0 {
                     let inserted = expected.insert(member).inserted
-                    let dynamicInserted = try dynamic.insert(member)
-                    let fixedInserted = try fixed.insert(member)
-                    let staticInserted = try inline.insert(member)
+                    let dynamicInserted = try dynamic.insert(Ordinal(UInt(bitPattern: member)))
+                    let fixedInserted = try fixed.insert(Ordinal(UInt(bitPattern: member)))
+                    let staticInserted = try inline.insert(Ordinal(UInt(bitPattern: member)))
                     #expect(dynamicInserted == inserted)
                     #expect(fixedInserted == inserted)
                     #expect(staticInserted == inserted)
                 } else {
                     let removed = expected.remove(member) != nil
-                    let dynamicRemoved = try dynamic.remove(member)
-                    let fixedRemoved = try fixed.remove(member)
-                    let staticRemoved = try inline.remove(member)
+                    let dynamicRemoved = try dynamic.remove(Ordinal(UInt(bitPattern: member)))
+                    let fixedRemoved = try fixed.remove(Ordinal(UInt(bitPattern: member)))
+                    let staticRemoved = try inline.remove(Ordinal(UInt(bitPattern: member)))
                     #expect(dynamicRemoved == removed)
                     #expect(fixedRemoved == removed)
                     #expect(staticRemoved == removed)
@@ -73,10 +73,10 @@ extension `Bitset Differential Tests` {
             let rightCapacity = 193 - leftCapacity
             let leftMembers = Set((0..<leftCapacity).filter { $0.isMultiple(of: 3) || $0 % 64 == 63 })
             let rightMembers = Set((0..<rightCapacity).filter { $0.isMultiple(of: 5) || $0 % 64 == 0 })
-            var left = try Bitset(capacity: leftCapacity)
-            var right = try Bitset(capacity: rightCapacity)
-            for value in leftMembers { try left.insert(value) }
-            for value in rightMembers { try right.insert(value) }
+            var left = try Bitset(capacity: Cardinal(UInt(bitPattern: leftCapacity)))
+            var right = try Bitset(capacity: Cardinal(UInt(bitPattern: rightCapacity)))
+            for value in leftMembers { try left.insert(Ordinal(UInt(bitPattern: value))) }
+            for value in rightMembers { try right.insert(Ordinal(UInt(bitPattern: value))) }
             let union = left.algebra.union(right)
             let intersection = left.algebra.intersection(right)
             let subtraction = left.algebra.subtract(right)
@@ -106,17 +106,17 @@ extension `Bitset Differential Tests` {
             #expect(Set([compact, left]).count == 1)
 
             let fixedCapacity = max(leftCapacity, rightCapacity)
-            var fixedLeft = try Bitset.Fixed(capacity: fixedCapacity)
-            var fixedRight = try Bitset.Fixed(capacity: fixedCapacity)
+            var fixedLeft = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: fixedCapacity)))
+            var fixedRight = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: fixedCapacity)))
             var staticLeft = Bitset.Static<4>()
             var staticRight = Bitset.Static<4>()
             for value in leftMembers {
-                try fixedLeft.insert(value)
-                try staticLeft.insert(value)
+                try fixedLeft.insert(Ordinal(UInt(bitPattern: value)))
+                try staticLeft.insert(Ordinal(UInt(bitPattern: value)))
             }
             for value in rightMembers {
-                try fixedRight.insert(value)
-                try staticRight.insert(value)
+                try fixedRight.insert(Ordinal(UInt(bitPattern: value)))
+                try staticRight.insert(Ordinal(UInt(bitPattern: value)))
             }
             #expect(members(fixedLeft.algebra.union(fixedRight)) == leftMembers.union(rightMembers))
             #expect(
@@ -170,8 +170,8 @@ extension `Bitset Differential Tests` {
         @Test
         func `fixed algebra rejects mismatched capacity domains`() async {
             await #expect(processExitsWith: .failure) {
-                let left = try Bitset.Fixed(capacity: 63)
-                let right = try Bitset.Fixed(capacity: 64)
+                let left = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: 63)))
+                let right = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: 64)))
                 _ = left.algebra.union(right)
             }
         }

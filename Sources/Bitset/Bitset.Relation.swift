@@ -27,14 +27,10 @@ extension Bitset.Relation {
 
     @inlinable
     public func isSubset(of other: Bitset) -> Bool {
-        for i in 0..<storage.count {
-            let selfWord = storage[i]
+        !storage.indices.contains { i in
             let otherWord = i < other.storage.count ? other.storage[i] : 0
-            if (selfWord & ~otherWord) != 0 {
-                return false
-            }
+            return (storage[i] & ~otherWord) != 0
         }
-        return true
     }
 
     @inlinable
@@ -44,12 +40,6 @@ extension Bitset.Relation {
 
     @inlinable
     public func isDisjoint(with other: Bitset) -> Bool {
-        let minWords = Swift::min(storage.count, other.storage.count)
-        for i in 0..<minWords {
-            if (storage[i] & other.storage[i]) != 0 {
-                return false
-            }
-        }
-        return true
+        !zip(storage, other.storage).contains { ($0 & $1) != 0 }
     }
 }

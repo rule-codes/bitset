@@ -17,20 +17,3 @@ extension Bitset.Iterator {
         return member < capacity ? member : nil
     }
 }
-
-extension Bitset {
-
-    @inlinable
-    public func forEach(_ body: (Int) -> Void) {
-        for (wordIndex, var word) in storage.enumerated() {
-            while word != 0 {
-                let bitIndex = word.trailingZeroBitCount
-                let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
-                if globalIndex < capacity {
-                    body(globalIndex)
-                }
-                word &= word - 1
-            }
-        }
-    }
-}

@@ -34,11 +34,11 @@ extension `Bitset Capacity Tests` {
 
         @Test(arguments: [0, 1, 63, 64, 65, 127, 128, 129])
         func `allocated capacity excludes padding bits across word boundaries`(_ capacity: Int) throws {
-            var dynamic = try Bitset(capacity: capacity)
-            var fixed = try Bitset.Fixed(capacity: capacity)
-            for member in 0..<capacity {
-                try dynamic.insert(member)
-                try fixed.insert(member)
+            var dynamic = try Bitset(capacity: Cardinal(UInt(bitPattern: capacity)))
+            var fixed = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: capacity)))
+            try (0..<capacity).forEach { member in
+                try dynamic.insert(Ordinal(UInt(bitPattern: member)))
+                try fixed.insert(Ordinal(UInt(bitPattern: member)))
             }
             #expect(dynamic.capacity == capacity)
             #expect(fixed.capacity == capacity)
@@ -49,9 +49,9 @@ extension `Bitset Capacity Tests` {
             fixed.forEach { fixedMembers.append($0) }
             #expect(fixedMembers == Array(0..<capacity))
             #expect(!dynamic.contains(capacity))
-            #expect(!fixed.contains(capacity))
+            #expect(!fixed.contains(Ordinal(UInt(bitPattern: capacity))))
             #expect(!dynamic.contains(Int.max))
-            #expect(!fixed.contains(Int.min))
+            #expect(!fixed.contains(Ordinal(UInt(bitPattern: Int.min))))
         }
 
         @Test
@@ -61,20 +61,20 @@ extension `Bitset Capacity Tests` {
             let capacity = bitset.capacity
             for member in [Int.min, -1, Int.max] {
                 do throws(Bitset.Error) {
-                    try bitset.insert(member)
+                    try bitset.insert(Ordinal(UInt(bitPattern: member)))
                     Issue.record("Expected an unrepresentable member to fail")
                 } catch {
-                    #expect(error == .bounds(.init(member: member, capacity: capacity)))
+                    #expect(error == .bounds(.init(member: Ordinal(UInt(bitPattern: member)), capacity: Cardinal(UInt(bitPattern: capacity)))))
                 }
                 #expect(bitset == original)
                 #expect(bitset.capacity == capacity)
             }
             for member in [Int.min, -1, capacity, Int.max] {
                 do throws(Bitset.Error) {
-                    try bitset.remove(member)
+                    try bitset.remove(Ordinal(UInt(bitPattern: member)))
                     Issue.record("Expected removal outside capacity to fail")
                 } catch {
-                    #expect(error == .bounds(.init(member: member, capacity: capacity)))
+                    #expect(error == .bounds(.init(member: Ordinal(UInt(bitPattern: member)), capacity: Cardinal(UInt(bitPattern: capacity)))))
                 }
                 #expect(bitset == original)
                 #expect(bitset.capacity == capacity)
@@ -83,28 +83,28 @@ extension `Bitset Capacity Tests` {
 
         @Test
         func `fixed failures distinguish overflow from bounds without changing storage`() throws {
-            var bitset = try Bitset.Fixed(capacity: 65) {
+            var bitset = try Bitset.Fixed(capacity: Cardinal(65)) {
                 0
                 64
             }
             let original = bitset
             for member in [Int.min, -1, 65, Int.max] {
                 do throws(Bitset.Fixed.Error) {
-                    try bitset.insert(member)
+                    try bitset.insert(Ordinal(UInt(bitPattern: member)))
                     Issue.record("Expected fixed insertion outside capacity to fail")
                 } catch {
                     if member < 0 {
-                        #expect(error == .bounds(.init(member: member, capacity: 65)))
+                        #expect(error == .bounds(.init(member: Ordinal(UInt(bitPattern: member)), capacity: 65)))
                     } else {
                         #expect(error == .overflow(.init()))
                     }
                 }
                 #expect(bitset == original)
                 do throws(Bitset.Fixed.Error) {
-                    try bitset.remove(member)
+                    try bitset.remove(Ordinal(UInt(bitPattern: member)))
                     Issue.record("Expected fixed removal outside capacity to fail")
                 } catch {
-                    #expect(error == .bounds(.init(member: member, capacity: 65)))
+                    #expect(error == .bounds(.init(member: Ordinal(UInt(bitPattern: member)), capacity: 65)))
                 }
                 #expect(bitset == original)
             }
@@ -119,21 +119,21 @@ extension `Bitset Capacity Tests` {
             let original = bitset
             for member in [Int.min, -1, 128, Int.max] {
                 do throws(Bitset.Static<2>.Error) {
-                    try bitset.insert(member)
+                    try bitset.insert(Ordinal(UInt(bitPattern: member)))
                     Issue.record("Expected static insertion outside capacity to fail")
                 } catch {
                     if member < 0 {
-                        #expect(error == .bounds(.init(member: member, capacity: 128)))
+                        #expect(error == .bounds(.init(member: Ordinal(UInt(bitPattern: member)), capacity: 128)))
                     } else {
                         #expect(error == .overflow(.init()))
                     }
                 }
                 #expect(bitset == original)
                 do throws(Bitset.Static<2>.Error) {
-                    try bitset.remove(member)
+                    try bitset.remove(Ordinal(UInt(bitPattern: member)))
                     Issue.record("Expected static removal outside capacity to fail")
                 } catch {
-                    #expect(error == .bounds(.init(member: member, capacity: 128)))
+                    #expect(error == .bounds(.init(member: Ordinal(UInt(bitPattern: member)), capacity: 128)))
                 }
                 #expect(bitset == original)
             }
@@ -142,22 +142,22 @@ extension `Bitset Capacity Tests` {
         @Test
         func `constructors and builders throw errors in their owning domains`() {
             #expect(throws: Bitset.Error.invalidCapacity(.init())) {
-                _ = try Bitset(capacity: Int.min)
+                _ = try Bitset(capacity: Cardinal(UInt(bitPattern: Int.min)))
             }
             #expect(throws: Bitset.Fixed.Error.invalidCapacity(.init())) {
-                _ = try Bitset.Fixed(capacity: -1)
+                _ = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: -1)))
             }
-            #expect(throws: Bitset.Error.bounds(.init(member: Int.max, capacity: 2))) {
+            #expect(throws: Bitset.Error.bounds(.init(member: Ordinal(UInt(bitPattern: Int.max)), capacity: 2))) {
                 _ = try Bitset {
                     1
                     Int.max
                 }
             }
-            #expect(throws: Bitset.Error.bounds(.init(member: -1, capacity: 2))) {
+            #expect(throws: Bitset.Error.bounds(.init(member: Ordinal(UInt(bitPattern: -1)), capacity: 2))) {
                 _ = try Bitset([1, -1])
             }
             #expect(throws: Bitset.Fixed.Error.overflow(.init())) {
-                _ = try Bitset.Fixed(capacity: 2) {
+                _ = try Bitset.Fixed(capacity: Cardinal(2)) {
                     1
                     2
                 }
@@ -168,8 +168,8 @@ extension `Bitset Capacity Tests` {
                     64
                 }
             }
-            let dynamic: any Swift.Error = Bitset.Error.bounds(.init(member: 1, capacity: 0))
-            let fixed: any Swift.Error = Bitset.Fixed.Error.bounds(.init(member: 1, capacity: 0))
+            let dynamic: any Swift.Error = Bitset.Error.bounds(.init(member: Ordinal(UInt(bitPattern: 1)), capacity: Cardinal(UInt(bitPattern: 0))))
+            let fixed: any Swift.Error = Bitset.Fixed.Error.bounds(.init(member: Ordinal(UInt(bitPattern: 1)), capacity: Cardinal(UInt(bitPattern: 0))))
             let singleWord: any Swift.Error = Bitset.Static<1>.Error.overflow(.init())
             #expect(!(dynamic is Bitset.Fixed.Error))
             #expect(!(fixed is Bitset.Error))

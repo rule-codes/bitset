@@ -23,12 +23,7 @@ extension Bitset.Static.Relation {
 
     @inlinable
     public func isSubset(of other: Bitset.Static<wordCount>) -> Bool {
-        for i in 0..<wordCount {
-            if (storage[i] & ~other.storage[i]) != 0 {
-                return false
-            }
-        }
-        return true
+        !(0..<wordCount).contains { (storage[$0] & ~other.storage[$0]) != 0 }
     }
 
     @inlinable
@@ -38,11 +33,6 @@ extension Bitset.Static.Relation {
 
     @inlinable
     public func isDisjoint(with other: Bitset.Static<wordCount>) -> Bool {
-        for i in 0..<wordCount {
-            if (storage[i] & other.storage[i]) != 0 {
-                return false
-            }
-        }
-        return true
+        !(0..<wordCount).contains { (storage[$0] & other.storage[$0]) != 0 }
     }
 }

@@ -1,3 +1,6 @@
+public import Cardinal
+public import Ordinal
+
 public struct Bitset: Sendable {
     @usableFromInline
     var storage: ContiguousArray<UInt>
@@ -12,7 +15,23 @@ public struct Bitset: Sendable {
     }
 
     @inlinable
+    public init(capacity: Cardinal) throws(Bitset.Error) {
+        try self.init(bits: Int(bitPattern: capacity))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: .init(capacity: Cardinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
     public init(capacity: Int) throws(Bitset.Error) {
+        try self.init(bits: capacity)
+    }
+
+    @usableFromInline
+    init(bits capacity: Int) throws(Bitset.Error) {
         guard capacity >= 0 else {
             throw .invalidCapacity(.init())
         }
@@ -76,7 +95,23 @@ extension Bitset {
 extension Bitset {
 
     @inlinable
+    public func contains(_ member: Ordinal) -> Bool {
+        contains(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: contains(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
     public func contains(_ member: Int) -> Bool {
+        contains(bit: member)
+    }
+
+    @usableFromInline
+    func contains(bit member: Int) -> Bool {
         guard member >= 0 && member < capacity else { return false }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -89,9 +124,27 @@ extension Bitset {
 
     @inlinable
     @discardableResult
+    public mutating func insert(_ member: Ordinal) throws(Bitset.Error) -> Bool {
+        try insert(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: insert(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
+    @discardableResult
     public mutating func insert(_ member: Int) throws(Bitset.Error) -> Bool {
+        try insert(bit: member)
+    }
+
+    @usableFromInline
+    @discardableResult
+    mutating func insert(bit member: Int) throws(Bitset.Error) -> Bool {
         guard member >= 0 && member < Int.max else {
-            throw .bounds(.init(member: member, capacity: capacity))
+            throw .bounds(.init(bit: member, capacity: capacity))
         }
 
         if member >= capacity {
@@ -108,9 +161,27 @@ extension Bitset {
 
     @inlinable
     @discardableResult
+    public mutating func remove(_ member: Ordinal) throws(Bitset.Error) -> Bool {
+        try remove(bit: Int(bitPattern: member))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: remove(Ordinal(UInt(bitPattern: $0)))"
+    )
+    @_disfavoredOverload
+    @inlinable
+    @discardableResult
     public mutating func remove(_ member: Int) throws(Bitset.Error) -> Bool {
+        try remove(bit: member)
+    }
+
+    @usableFromInline
+    @discardableResult
+    mutating func remove(bit member: Int) throws(Bitset.Error) -> Bool {
         guard member >= 0 && member < capacity else {
-            throw .bounds(.init(member: member, capacity: capacity))
+            throw .bounds(.init(bit: member, capacity: capacity))
         }
         let wordIndex = member / Self.bitsPerWord
         let bitIndex = member % Self.bitsPerWord
@@ -134,10 +205,7 @@ extension Bitset {
         let oldWordCount = storage.count
 
         if newWordCount > oldWordCount {
-            storage.reserveCapacity(newWordCount)
-            for _ in oldWordCount..<newWordCount {
-                storage.append(0)
-            }
+            storage.append(contentsOf: repeatElement(0, count: newWordCount - oldWordCount))
         }
         storedCapacity = newCapacity
     }
@@ -183,7 +251,24 @@ extension Bitset {
     public init<S: Swift::Sequence>(_ members: S) throws(Bitset.Error) where S.Element == Int {
         self.init()
         for member in members {
-            try insert(member)
+            try insert(bit: member)
+        }
+    }
+}
+
+extension Bitset {
+
+    @inlinable
+    public func forEach(_ body: (Int) -> Void) {
+        for (wordIndex, var word) in storage.enumerated() {
+            while word != 0 {
+                let bitIndex = word.trailingZeroBitCount
+                let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
+                if globalIndex < capacity {
+                    body(globalIndex)
+                }
+                word &= word - 1
+            }
         }
     }
 }
