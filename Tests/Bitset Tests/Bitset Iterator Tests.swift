@@ -18,7 +18,7 @@ extension `Bitset Iterator Tests` {
             #expect(collect(bitset.makeIterator()) == [2, 7, 11])
         }
 
-        private func collect<I: Iterating>(_ source: consuming I) -> [Int]
+        private func collect<I: Iterator::Iterator.`Protocol`>(_ source: consuming I) -> [Int]
         where I.Element == Int, I.Failure == Never {
             var iterator = source
             var result: [Int] = []
