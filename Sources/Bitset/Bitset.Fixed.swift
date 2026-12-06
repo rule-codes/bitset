@@ -14,17 +14,6 @@ extension Bitset {
             try self.init(bits: Int(bitPattern: capacity))
         }
 
-        @available(
-            *,
-            deprecated,
-            message: "rewrite: .init(capacity: Cardinal(UInt(bitPattern: $0)))"
-        )
-        @_disfavoredOverload
-        @inlinable
-        public init(capacity: Int) throws(Bitset.Fixed.Error) {
-            try self.init(bits: capacity)
-        }
-
         @usableFromInline
         init(bits capacity: Int) throws(Bitset.Fixed.Error) {
             guard capacity >= 0 else {
@@ -75,17 +64,6 @@ extension Bitset.Fixed {
         contains(bit: Int(bitPattern: member))
     }
 
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: contains(Ordinal(UInt(bitPattern: $0)))"
-    )
-    @_disfavoredOverload
-    @inlinable
-    public func contains(_ member: Int) -> Bool {
-        contains(bit: member)
-    }
-
     @usableFromInline
     func contains(bit member: Int) -> Bool {
         guard member >= 0 && member < capacity else { return false }
@@ -102,18 +80,6 @@ extension Bitset.Fixed {
     @discardableResult
     public mutating func insert(_ member: Ordinal) throws(Bitset.Fixed.Error) -> Bool {
         try insert(bit: Int(bitPattern: member))
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: insert(Ordinal(UInt(bitPattern: $0)))"
-    )
-    @_disfavoredOverload
-    @inlinable
-    @discardableResult
-    public mutating func insert(_ member: Int) throws(Bitset.Fixed.Error) -> Bool {
-        try insert(bit: member)
     }
 
     @usableFromInline
@@ -137,18 +103,6 @@ extension Bitset.Fixed {
     @discardableResult
     public mutating func remove(_ member: Ordinal) throws(Bitset.Fixed.Error) -> Bool {
         try remove(bit: Int(bitPattern: member))
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: remove(Ordinal(UInt(bitPattern: $0)))"
-    )
-    @_disfavoredOverload
-    @inlinable
-    @discardableResult
-    public mutating func remove(_ member: Int) throws(Bitset.Fixed.Error) -> Bool {
-        try remove(bit: member)
     }
 
     @usableFromInline
@@ -214,20 +168,6 @@ extension Bitset.Fixed {
         @Bitset.Builder _ builder: () -> [Int]
     ) throws(Bitset.Fixed.Error) {
         try self.init(capacity: capacity)
-        try insert(bits: builder())
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: .init(capacity: Cardinal(UInt(bitPattern: $0)), $1)"
-    )
-    @_disfavoredOverload
-    public init(
-        capacity: Int,
-        @Bitset.Builder _ builder: () -> [Int]
-    ) throws(Bitset.Fixed.Error) {
-        try self.init(bits: capacity)
         try insert(bits: builder())
     }
 

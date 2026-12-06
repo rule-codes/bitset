@@ -19,16 +19,5 @@ extension Bitset.Fixed.Error {
             self.member = member
             self.capacity = capacity
         }
-
-        @available(
-            *,
-            deprecated,
-            message: "rewrite: .init(member: Ordinal(UInt(bitPattern: $0)), capacity: Cardinal(UInt(bitPattern: $1)))"
-        )
-        @_disfavoredOverload
-        @inlinable
-        public init(member: Int, capacity: Int) {
-            self.init(bit: member, capacity: capacity)
-        }
     }
 }

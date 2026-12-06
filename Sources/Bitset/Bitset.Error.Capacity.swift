@@ -5,8 +5,3 @@ extension Bitset.Error {
         public init() {}
     }
 }
-
-extension Bitset.Error {
-    @available(*, deprecated, renamed: "Capacity")
-    public typealias InvalidCapacity = Capacity
-}

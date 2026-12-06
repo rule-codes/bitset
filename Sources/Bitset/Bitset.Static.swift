@@ -59,17 +59,6 @@ extension Bitset.Static {
         contains(bit: Int(bitPattern: member))
     }
 
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: contains(Ordinal(UInt(bitPattern: $0)))"
-    )
-    @_disfavoredOverload
-    @inlinable
-    public func contains(_ member: Int) -> Bool {
-        contains(bit: member)
-    }
-
     @usableFromInline
     func contains(bit member: Int) -> Bool {
         guard member >= 0 && member < Self.capacity else { return false }
@@ -86,18 +75,6 @@ extension Bitset.Static {
     @discardableResult
     public mutating func insert(_ member: Ordinal) throws(Bitset.Static<wordCount>.Error) -> Bool {
         try insert(bit: Int(bitPattern: member))
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: insert(Ordinal(UInt(bitPattern: $0)))"
-    )
-    @_disfavoredOverload
-    @inlinable
-    @discardableResult
-    public mutating func insert(_ member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
-        try insert(bit: member)
     }
 
     @usableFromInline
@@ -121,18 +98,6 @@ extension Bitset.Static {
     @discardableResult
     public mutating func remove(_ member: Ordinal) throws(Bitset.Static<wordCount>.Error) -> Bool {
         try remove(bit: Int(bitPattern: member))
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: remove(Ordinal(UInt(bitPattern: $0)))"
-    )
-    @_disfavoredOverload
-    @inlinable
-    @discardableResult
-    public mutating func remove(_ member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
-        try remove(bit: member)
     }
 
     @usableFromInline
