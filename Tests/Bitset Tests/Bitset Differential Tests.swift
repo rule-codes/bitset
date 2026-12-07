@@ -28,7 +28,7 @@ extension `Bitset Differential Tests` {
             var inline = Bitset.Static<3>()
             var expected: Set<Int> = []
             var state = seed
-            try (0..<600).forEach { step in
+            for step in 0..<600 {
                 state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
                 let member = Int((state >> 16) % 192)
                 if state & 4 == 0 {

@@ -45,7 +45,7 @@ extension Bitset.Algebra {
 
             if newWordCount > oldWordCount {
                 resultStorage.reserveCapacity(newWordCount)
-                (oldWordCount..<newWordCount).forEach { _ in
+                for _ in oldWordCount..<newWordCount {
                     resultStorage.append(0)
                 }
             }
@@ -53,7 +53,7 @@ extension Bitset.Algebra {
         }
 
         let minWords = Swift::min(resultStorage.count, other.storage.count)
-        (0..<minWords).forEach { i in
+        for i in 0..<minWords {
             resultStorage[i] |= other.storage[i]
         }
 
@@ -65,10 +65,10 @@ extension Bitset.Algebra {
         var resultStorage = storage
 
         let minWords = Swift::min(resultStorage.count, other.storage.count)
-        (0..<minWords).forEach { i in
+        for i in 0..<minWords {
             resultStorage[i] &= other.storage[i]
         }
-        (minWords..<resultStorage.count).forEach { i in
+        for i in minWords..<resultStorage.count {
             resultStorage[i] = 0
         }
 
@@ -80,7 +80,7 @@ extension Bitset.Algebra {
         var resultStorage = storage
 
         let minWords = Swift::min(resultStorage.count, other.storage.count)
-        (0..<minWords).forEach { i in
+        for i in 0..<minWords {
             resultStorage[i] &= ~other.storage[i]
         }
 

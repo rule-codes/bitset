@@ -40,7 +40,7 @@ extension Bitset.Static {
     @inlinable
     public var count: Int {
         var total = 0
-        (0..<wordCount).forEach { i in
+        for i in 0..<wordCount {
             total += storage[i].nonzeroBitCount
         }
         return total
@@ -116,7 +116,7 @@ extension Bitset.Static {
 
     @inlinable
     public mutating func removeAll() {
-        (0..<wordCount).forEach { i in
+        for i in 0..<wordCount {
             storage[i] = 0
         }
     }
@@ -126,7 +126,7 @@ extension Bitset.Static {
 
     @inlinable
     public func forEach(_ body: (Int) -> Void) {
-        (0..<wordCount).forEach { wordIndex in
+        for wordIndex in 0..<wordCount {
             var word = storage[wordIndex]
             while word != 0 {
                 let bitIndex = word.trailingZeroBitCount
@@ -150,7 +150,7 @@ extension Bitset.Static: Swift::Hashable {
 
     @inlinable
     public func hash(into hasher: inout Hasher) {
-        (0..<wordCount).forEach { i in
+        for i in 0..<wordCount {
             hasher.combine(storage[i])
         }
     }

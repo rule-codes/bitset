@@ -29,7 +29,7 @@ extension Bitset.Static.Algebra {
     @inlinable
     public func union(_ other: Bitset.Static<wordCount>) -> Bitset.Static<wordCount> {
         var resultStorage = storage
-        (0..<wordCount).forEach { i in
+        for i in 0..<wordCount {
             resultStorage[i] |= other.storage[i]
         }
         return Bitset.Static<wordCount>(__storage: resultStorage)
@@ -38,7 +38,7 @@ extension Bitset.Static.Algebra {
     @inlinable
     public func intersection(_ other: Bitset.Static<wordCount>) -> Bitset.Static<wordCount> {
         var resultStorage = storage
-        (0..<wordCount).forEach { i in
+        for i in 0..<wordCount {
             resultStorage[i] &= other.storage[i]
         }
         return Bitset.Static<wordCount>(__storage: resultStorage)
@@ -47,7 +47,7 @@ extension Bitset.Static.Algebra {
     @inlinable
     public func subtract(_ other: Bitset.Static<wordCount>) -> Bitset.Static<wordCount> {
         var resultStorage = storage
-        (0..<wordCount).forEach { i in
+        for i in 0..<wordCount {
             resultStorage[i] &= ~other.storage[i]
         }
         return Bitset.Static<wordCount>(__storage: resultStorage)

@@ -37,7 +37,7 @@ extension Bitset.Algebra.Symmetric {
 
             if newWordCount > oldWordCount {
                 resultStorage.reserveCapacity(newWordCount)
-                (oldWordCount..<newWordCount).forEach { _ in
+                for _ in oldWordCount..<newWordCount {
                     resultStorage.append(0)
                 }
             }
@@ -45,7 +45,7 @@ extension Bitset.Algebra.Symmetric {
         }
 
         let minWords = Swift::min(resultStorage.count, other.storage.count)
-        (0..<minWords).forEach { i in
+        for i in 0..<minWords {
             resultStorage[i] ^= other.storage[i]
         }
 

@@ -23,7 +23,7 @@ extension `Bitset.Builder Tests`.`Bitset builders combine expressions into disti
 extension `Bitset.Builder Tests`.`Bitset builders combine expressions into distinct members` {
     fileprivate static func collected(_ bitset: Bitset) -> [Int] {
         var result: [Int] = []
-        (0..<bitset.capacity).forEach { i in
+        for i in 0..<bitset.capacity {
             if bitset.contains(i) {
                 result.append(i)
             }

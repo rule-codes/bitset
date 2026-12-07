@@ -36,7 +36,7 @@ extension `Bitset Capacity Tests` {
         func `allocated capacity excludes padding bits across word boundaries`(_ capacity: Int) throws {
             var dynamic = try Bitset(capacity: Cardinal(UInt(bitPattern: capacity)))
             var fixed = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: capacity)))
-            try (0..<capacity).forEach { member in
+            for member in 0..<capacity {
                 try dynamic.insert(Ordinal(UInt(bitPattern: member)))
                 try fixed.insert(Ordinal(UInt(bitPattern: member)))
             }
