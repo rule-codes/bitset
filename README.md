@@ -1,6 +1,6 @@
 # bitset
 
-Use this package when you need a set of small nonnegative integers (indices, ids, positions) stored densely as one bit per possible member, so memory grows with the largest member, not with how many members there are. Start from `Bitset`, which grows as you insert. Use `Bitset.Fixed` when the capacity is known only at run time and must never be exceeded, and `Bitset.Static<wordCount>` when it is known at compile time and the bits should be stored inline. For members that are not small integers, use swift-set. For a mask of bits inside one fixed-width integer, use swift-bit-pattern.
+Use this package when you need a set of small nonnegative integers (indices, ids, positions) stored densely as one bit per possible member, so memory grows with the largest member, not with how many members there are. Start from `Bitset`, which grows as you insert. Use `Bitset.Fixed` when the capacity is known only at run time and must never be exceeded, and `Bitset.Static<wordCount>` when it is known at compile time and the bits should be stored inline. For members that are not small integers, use set. For a mask of bits inside one fixed-width integer, use swift-bit-pattern.
 
 ## Laws
 
