@@ -186,7 +186,7 @@ extension `Bitset Tests` {
             try set.insert(1)
 
             let elements = Array(set)
-            let expected = [1, 10, 50, 100]
+            let expected: [Ordinal] = [1, 10, 50, 100]
             #expect(elements == expected)
         }
 
@@ -200,7 +200,7 @@ extension `Bitset Tests` {
             try set.insert(128)
 
             let elements = Array(set)
-            let expected = [0, 63, 64, 127, 128]
+            let expected: [Ordinal] = [0, 63, 64, 127, 128]
             #expect(elements == expected)
         }
 

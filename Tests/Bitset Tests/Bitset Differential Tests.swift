@@ -7,14 +7,18 @@ enum `Bitset Differential Tests` {}
 extension `Bitset Differential Tests` {
     @Suite
     struct `Bitset operations agree with finite integer sets` {
-        private func members(_ value: Bitset.Fixed) -> Set<Int> {
-            var result: Set<Int> = []
+        private func ordinals(_ values: Set<Int>) -> Set<Ordinal> {
+            Set(values.map { Ordinal(UInt(bitPattern: $0)) })
+        }
+
+        private func members(_ value: Bitset.Fixed) -> Set<Ordinal> {
+            var result: Set<Ordinal> = []
             value.forEach { result.insert($0) }
             return result
         }
 
-        private func members<let words: Int>(_ value: Bitset.Static<words>) -> Set<Int> {
-            var result: Set<Int> = []
+        private func members<let words: Int>(_ value: Bitset.Static<words>) -> Set<Ordinal> {
+            var result: Set<Ordinal> = []
             value.forEach { result.insert($0) }
             return result
         }
@@ -51,12 +55,12 @@ extension `Bitset Differential Tests` {
                 #expect(dynamic.count == expected.count)
                 #expect(fixed.count == expected.count)
                 #expect(inline.count == expected.count)
-                #expect(dynamic.min == expected.min())
-                #expect(dynamic.max == expected.max())
+                #expect(dynamic.min == expected.min().map { Ordinal(UInt(bitPattern: $0)) })
+                #expect(dynamic.max == expected.max().map { Ordinal(UInt(bitPattern: $0)) })
                 if step.isMultiple(of: 25) {
-                    #expect(Array(dynamic) == expected.sorted())
-                    #expect(members(fixed) == expected)
-                    #expect(members(inline) == expected)
+                    #expect(Array(dynamic) == expected.sorted().map { Ordinal(UInt(bitPattern: $0)) })
+                    #expect(members(fixed) == ordinals(expected))
+                    #expect(members(inline) == ordinals(expected))
                 }
             }
             dynamic.removeAll()
@@ -81,10 +85,10 @@ extension `Bitset Differential Tests` {
             let intersection = left.algebra.intersection(right)
             let subtraction = left.algebra.subtract(right)
             let symmetric = left.algebra.symmetric.difference(right)
-            #expect(Set(union) == leftMembers.union(rightMembers))
-            #expect(Set(intersection) == leftMembers.intersection(rightMembers))
-            #expect(Set(subtraction) == leftMembers.subtracting(rightMembers))
-            #expect(Set(symmetric) == leftMembers.symmetricDifference(rightMembers))
+            #expect(Set(union) == ordinals(leftMembers.union(rightMembers)))
+            #expect(Set(intersection) == ordinals(leftMembers.intersection(rightMembers)))
+            #expect(Set(subtraction) == ordinals(leftMembers.subtracting(rightMembers)))
+            #expect(Set(symmetric) == ordinals(leftMembers.symmetricDifference(rightMembers)))
             #expect(union.capacity == max(leftCapacity, rightCapacity))
             #expect(symmetric.capacity == max(leftCapacity, rightCapacity))
             #expect(intersection.capacity == leftCapacity)
@@ -100,7 +104,7 @@ extension `Bitset Differential Tests` {
             var updated = left
             updated.form { $0.union(right) }
             #expect(updated == union)
-            #expect(left == before && Set(left) == leftMembers)
+            #expect(left == before && Set(left) == ordinals(leftMembers))
             let compact = try Bitset(leftMembers)
             #expect(compact == left)
             #expect(Set([compact, left]).count == 1)
@@ -118,17 +122,17 @@ extension `Bitset Differential Tests` {
                 try fixedRight.insert(Ordinal(UInt(bitPattern: value)))
                 try staticRight.insert(Ordinal(UInt(bitPattern: value)))
             }
-            #expect(members(fixedLeft.algebra.union(fixedRight)) == leftMembers.union(rightMembers))
+            #expect(members(fixedLeft.algebra.union(fixedRight)) == ordinals(leftMembers.union(rightMembers)))
             #expect(
                 members(fixedLeft.algebra.intersection(fixedRight))
-                    == leftMembers.intersection(rightMembers)
+                    == ordinals(leftMembers.intersection(rightMembers))
             )
             #expect(
-                members(fixedLeft.algebra.subtract(fixedRight)) == leftMembers.subtracting(rightMembers)
+                members(fixedLeft.algebra.subtract(fixedRight)) == ordinals(leftMembers.subtracting(rightMembers))
             )
             #expect(
                 members(fixedLeft.algebra.symmetric.difference(fixedRight))
-                    == leftMembers.symmetricDifference(rightMembers)
+                    == ordinals(leftMembers.symmetricDifference(rightMembers))
             )
             #expect(
                 fixedLeft.relation.isSubset(of: fixedRight) == leftMembers.isSubset(of: rightMembers)
@@ -141,18 +145,18 @@ extension `Bitset Differential Tests` {
                 fixedLeft.relation.isDisjoint(with: fixedRight)
                     == leftMembers.isDisjoint(with: rightMembers)
             )
-            #expect(members(staticLeft.algebra.union(staticRight)) == leftMembers.union(rightMembers))
+            #expect(members(staticLeft.algebra.union(staticRight)) == ordinals(leftMembers.union(rightMembers)))
             #expect(
                 members(staticLeft.algebra.intersection(staticRight))
-                    == leftMembers.intersection(rightMembers)
+                    == ordinals(leftMembers.intersection(rightMembers))
             )
             #expect(
                 members(staticLeft.algebra.subtract(staticRight))
-                    == leftMembers.subtracting(rightMembers)
+                    == ordinals(leftMembers.subtracting(rightMembers))
             )
             #expect(
                 members(staticLeft.algebra.symmetric.difference(staticRight))
-                    == leftMembers.symmetricDifference(rightMembers)
+                    == ordinals(leftMembers.symmetricDifference(rightMembers))
             )
             #expect(
                 staticLeft.relation.isSubset(of: staticRight) == leftMembers.isSubset(of: rightMembers)

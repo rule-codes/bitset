@@ -24,7 +24,7 @@ extension `Bitset.Builder Tests`.`Bitset builders combine expressions into disti
     fileprivate static func collected(_ bitset: Bitset) -> [Int] {
         var result: [Int] = []
         for i in 0..<bitset.capacity {
-            if bitset.contains(i) {
+            if bitset.contains(Ordinal(UInt(bitPattern: i))) {
                 result.append(i)
             }
         }

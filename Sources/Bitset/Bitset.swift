@@ -147,7 +147,7 @@ extension Bitset {
 
     @inlinable
     public mutating func removeAll() {
-        (0..<storage.count).forEach { i in
+        for i in storage.indices {
             storage[i] = 0
         }
     }
@@ -168,26 +168,26 @@ extension Bitset {
 extension Bitset {
 
     @inlinable
-    public var min: Int? {
+    public var min: Ordinal? {
         for wordIndex in storage.indices {
             let word = storage[wordIndex]
             if word != 0 {
                 let lowestBit = word.trailingZeroBitCount
                 let element = wordIndex * Self.bitsPerWord + lowestBit
-                return element < capacity ? element : nil
+                return element < capacity ? Ordinal(UInt(bitPattern: element)) : nil
             }
         }
         return nil
     }
 
     @inlinable
-    public var max: Int? {
+    public var max: Ordinal? {
         for wordIndex in storage.indices.reversed() {
             let word = storage[wordIndex]
             if word != 0 {
                 let highestBit = UInt.bitWidth - 1 - word.leadingZeroBitCount
                 let element = wordIndex * Self.bitsPerWord + highestBit
-                return element < capacity ? element : nil
+                return element < capacity ? Ordinal(UInt(bitPattern: element)) : nil
             }
         }
         return nil
@@ -213,13 +213,13 @@ extension Bitset {
 extension Bitset {
 
     @inlinable
-    public func forEach(_ body: (Int) -> Void) {
+    public func forEach(_ body: (Ordinal) -> Void) {
         for (wordIndex, var word) in storage.enumerated() {
             while word != 0 {
                 let bitIndex = word.trailingZeroBitCount
                 let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
                 if globalIndex < capacity {
-                    body(globalIndex)
+                    body(Ordinal(UInt(bitPattern: globalIndex)))
                 }
                 word &= word - 1
             }

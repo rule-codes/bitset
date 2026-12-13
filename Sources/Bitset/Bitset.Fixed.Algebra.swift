@@ -34,7 +34,7 @@ extension Bitset.Fixed.Algebra {
     public func union(_ other: Bitset.Fixed) -> Bitset.Fixed {
         precondition(capacity == other.capacity, "Capacities must match")
         var resultStorage = storage
-        (0..<resultStorage.count).forEach { i in
+        for i in resultStorage.indices {
             resultStorage[i] |= other.storage[i]
         }
         return Bitset.Fixed(__storage: resultStorage, capacity: capacity)
@@ -44,7 +44,7 @@ extension Bitset.Fixed.Algebra {
     public func intersection(_ other: Bitset.Fixed) -> Bitset.Fixed {
         precondition(capacity == other.capacity, "Capacities must match")
         var resultStorage = storage
-        (0..<resultStorage.count).forEach { i in
+        for i in resultStorage.indices {
             resultStorage[i] &= other.storage[i]
         }
         return Bitset.Fixed(__storage: resultStorage, capacity: capacity)
@@ -54,7 +54,7 @@ extension Bitset.Fixed.Algebra {
     public func subtract(_ other: Bitset.Fixed) -> Bitset.Fixed {
         precondition(capacity == other.capacity, "Capacities must match")
         var resultStorage = storage
-        (0..<resultStorage.count).forEach { i in
+        for i in resultStorage.indices {
             resultStorage[i] &= ~other.storage[i]
         }
         return Bitset.Fixed(__storage: resultStorage, capacity: capacity)

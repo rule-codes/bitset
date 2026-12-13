@@ -44,13 +44,14 @@ extension `Bitset Capacity Tests` {
             #expect(fixed.capacity == capacity)
             #expect(dynamic.count == capacity)
             #expect(fixed.count == capacity)
-            #expect(Array(dynamic) == Array(0..<capacity))
-            var fixedMembers: [Int] = []
+            let expected = (0..<capacity).map { Ordinal(UInt(bitPattern: $0)) }
+            #expect(Array(dynamic) == expected)
+            var fixedMembers: [Ordinal] = []
             fixed.forEach { fixedMembers.append($0) }
-            #expect(fixedMembers == Array(0..<capacity))
-            #expect(!dynamic.contains(capacity))
+            #expect(fixedMembers == expected)
+            #expect(!dynamic.contains(Ordinal(UInt(bitPattern: capacity))))
             #expect(!fixed.contains(Ordinal(UInt(bitPattern: capacity))))
-            #expect(!dynamic.contains(Int.max))
+            #expect(!dynamic.contains(Ordinal(UInt(bitPattern: Int.max))))
             #expect(!fixed.contains(Ordinal(UInt(bitPattern: Int.min))))
         }
 

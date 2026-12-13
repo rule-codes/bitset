@@ -121,7 +121,7 @@ extension Bitset.Fixed {
 
     @inlinable
     public mutating func removeAll() {
-        (0..<storage.count).forEach { i in
+        for i in storage.indices {
             storage[i] = 0
         }
     }
@@ -130,13 +130,13 @@ extension Bitset.Fixed {
 extension Bitset.Fixed {
 
     @inlinable
-    public func forEach(_ body: (Int) -> Void) {
+    public func forEach(_ body: (Ordinal) -> Void) {
         for (wordIndex, var word) in storage.enumerated() {
             while word != 0 {
                 let bitIndex = word.trailingZeroBitCount
                 let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
                 if globalIndex < capacity {
-                    body(globalIndex)
+                    body(Ordinal(UInt(bitPattern: globalIndex)))
                 }
                 word &= word - 1
             }

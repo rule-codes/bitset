@@ -125,13 +125,13 @@ extension Bitset.Static {
 extension Bitset.Static {
 
     @inlinable
-    public func forEach(_ body: (Int) -> Void) {
+    public func forEach(_ body: (Ordinal) -> Void) {
         for wordIndex in 0..<wordCount {
             var word = storage[wordIndex]
             while word != 0 {
                 let bitIndex = word.trailingZeroBitCount
                 let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
-                body(globalIndex)
+                body(Ordinal(UInt(bitPattern: globalIndex)))
                 word &= word - 1
             }
         }

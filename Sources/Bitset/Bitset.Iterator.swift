@@ -3,7 +3,7 @@ import Iterator
 extension Bitset.Iterator {
 
     @inlinable
-    public mutating func next() -> Int? {
+    public mutating func next() -> Ordinal? {
         guard wordIndex < storage.count else { return nil }
         while currentWord == 0 {
             wordIndex += 1
@@ -14,6 +14,6 @@ extension Bitset.Iterator {
         let bit = currentWord.trailingZeroBitCount
         currentWord &= currentWord &- 1
         let member = wordIndex * UInt.bitWidth + bit
-        return member < capacity ? member : nil
+        return member < capacity ? Ordinal(UInt(bitPattern: member)) : nil
     }
 }
