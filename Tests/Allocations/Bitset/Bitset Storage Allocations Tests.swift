@@ -43,5 +43,23 @@
                 } catch {}
             }
         }
+
+        @Test
+        func `a bitset of a sequence keeps its words in one array`() {
+            Self.record("Bitset.init(_: S)", expected: 1) {
+                do throws(Bitset.Error) {
+                    Benchmark.consume(try Bitset(Self.members))
+                } catch {}
+            }
+        }
+
+        @Test
+        func `a bitset of a builder keeps its words in one array`() {
+            Self.record("Bitset.init(_: () -> [Int])", expected: 1) {
+                do throws(Bitset.Error) {
+                    Benchmark.consume(try Bitset({ Self.members }))
+                } catch {}
+            }
+        }
     }
 #endif
