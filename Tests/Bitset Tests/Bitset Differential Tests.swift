@@ -171,7 +171,7 @@ extension `Bitset Differential Tests` {
             )
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `fixed algebra rejects mismatched capacity domains`() async {
             await #expect(processExitsWith: .failure) {
                 let left = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: 63)))
