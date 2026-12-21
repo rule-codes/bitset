@@ -9,23 +9,33 @@
         static let member: Ordinal = Ordinal(UInt(3))
 
         static func bitset() -> Bitset {
-            var value = Bitset()
-            _ = try? value.insert(Self.member)
-            return value
+            do throws(Bitset.Error) {
+                var value = Bitset()
+                _ = try value.insert(Self.member)
+                return value
+            } catch {
+                preconditionFailure("a bitset takes the member 3: \(error)")
+            }
         }
 
         static func fixed() -> Bitset.Fixed {
-            guard var value = try? Bitset.Fixed(capacity: Self.capacity) else {
-                preconditionFailure("A capacity of 64 fits a fixed bitset")
+            do throws(Bitset.Fixed.Error) {
+                var value = try Bitset.Fixed(capacity: Self.capacity)
+                _ = try value.insert(Self.member)
+                return value
+            } catch {
+                preconditionFailure("a fixed bitset of 64 takes the member 3: \(error)")
             }
-            _ = try? value.insert(Self.member)
-            return value
         }
 
         static func inline() -> Bitset.Static<1> {
-            var value = Bitset.Static<1>()
-            _ = try? value.insert(Self.member)
-            return value
+            do throws(Bitset.Static<1>.Error) {
+                var value = Bitset.Static<1>()
+                _ = try value.insert(Self.member)
+                return value
+            } catch {
+                preconditionFailure("an inline bitset of one word takes the member 3: \(error)")
+            }
         }
 
         @Test
@@ -71,10 +81,18 @@
                 Benchmark.consume(a.contains(Self.member))
             }
             Self.record("Bitset.Fixed.insert(_:)", expected: 0) {
-                Benchmark.consume((try? a.insert(Self.member)) ?? false)
+                do throws(Bitset.Fixed.Error) {
+                    Benchmark.consume(try a.insert(Self.member))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("Bitset.Fixed.remove(_:)", expected: 0) {
-                Benchmark.consume((try? a.remove(Self.member)) ?? false)
+                do throws(Bitset.Fixed.Error) {
+                    Benchmark.consume(try a.remove(Self.member))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("Bitset.Fixed.removeAll()", expected: 0) {
                 a.removeAll()
@@ -175,10 +193,18 @@
                 Benchmark.consume(a.contains(Self.member))
             }
             Self.record("Bitset.Static.insert(_:)", expected: 0) {
-                Benchmark.consume((try? a.insert(Self.member)) ?? false)
+                do throws(Bitset.Static<1>.Error) {
+                    Benchmark.consume(try a.insert(Self.member))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("Bitset.Static.remove(_:)", expected: 0) {
-                Benchmark.consume((try? a.remove(Self.member)) ?? false)
+                do throws(Bitset.Static<1>.Error) {
+                    Benchmark.consume(try a.remove(Self.member))
+                } catch {
+                    Issue.record(error)
+                }
             }
             Self.record("Bitset.Static.removeAll()", expected: 0) {
                 a.removeAll()
