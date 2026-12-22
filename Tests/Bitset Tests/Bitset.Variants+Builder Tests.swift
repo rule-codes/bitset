@@ -23,6 +23,34 @@ extension `Bitset.Variants+Builder Tests`.`Static bitset builders preserve membe
         }
     }
 
+    @Suite struct `Static sets update in place and hash by membership` {
+        @Test
+        func `forming an operation replaces the members with its result`() throws {
+            var a = try Bitset.Static<2> {
+                1
+                64
+            }
+            let b = try Bitset.Static<2> {
+                64
+                100
+            }
+            a.form { $0.subtract(b) }
+            #expect(a == (try Bitset.Static<2> { 1 }))
+        }
+
+        @Test
+        func `sets with equal members are one member of a Swift set`() throws {
+            let a = try Bitset.Static<2> { 1 }
+            var b = try Bitset.Static<2> {
+                1
+                100
+            }
+            #expect(Swift.Set([a, b]).count == 2)
+            try b.remove(100)
+            #expect(Swift.Set([a, b]).count == 1)
+        }
+    }
+
     @Suite struct `No static bitset builder boundary cases are defined` {}
 
     @Suite struct `No static bitset builder integration behavior cases are defined` {}
@@ -41,6 +69,32 @@ extension `Bitset.Fixed Tests` {
                 10
             }
             #expect(b.contains(5))
+        }
+
+        @Test
+        func `forming an operation replaces the members with its result`() throws {
+            var a = try Bitset.Fixed(capacity: Cardinal(128)) {
+                1
+                64
+            }
+            let b = try Bitset.Fixed(capacity: Cardinal(128)) {
+                64
+                100
+            }
+            a.form { $0.subtract(b) }
+            #expect(a == (try Bitset.Fixed(capacity: Cardinal(128)) { 1 }))
+        }
+
+        @Test
+        func `sets with equal members are one member of a Swift set`() throws {
+            let a = try Bitset.Fixed(capacity: Cardinal(128)) { 1 }
+            var b = try Bitset.Fixed(capacity: Cardinal(128)) {
+                1
+                100
+            }
+            #expect(Swift.Set([a, b]).count == 2)
+            try b.remove(100)
+            #expect(Swift.Set([a, b]).count == 1)
         }
 
         @Test

@@ -24,15 +24,10 @@ extension Bitset.Fixed {
 }
 
 extension Bitset.Fixed.Algebra {
-    @usableFromInline
-    static var bitsPerWord: Int { UInt.bitWidth }
-}
-
-extension Bitset.Fixed.Algebra {
 
     @inlinable
     public func union(_ other: Bitset.Fixed) -> Bitset.Fixed {
-        precondition(capacity == other.capacity, "Capacities must match")
+        precondition(capacity == other.capacity)
         var resultStorage = storage
         for i in resultStorage.indices {
             resultStorage[i] |= other.storage[i]
@@ -42,7 +37,7 @@ extension Bitset.Fixed.Algebra {
 
     @inlinable
     public func intersection(_ other: Bitset.Fixed) -> Bitset.Fixed {
-        precondition(capacity == other.capacity, "Capacities must match")
+        precondition(capacity == other.capacity)
         var resultStorage = storage
         for i in resultStorage.indices {
             resultStorage[i] &= other.storage[i]
@@ -52,7 +47,7 @@ extension Bitset.Fixed.Algebra {
 
     @inlinable
     public func subtract(_ other: Bitset.Fixed) -> Bitset.Fixed {
-        precondition(capacity == other.capacity, "Capacities must match")
+        precondition(capacity == other.capacity)
         var resultStorage = storage
         for i in resultStorage.indices {
             resultStorage[i] &= ~other.storage[i]
@@ -73,3 +68,6 @@ extension Bitset.Fixed {
         self = operation(algebra)
     }
 }
+
+extension Bitset.Fixed.Algebra: Swift.Equatable {}
+extension Bitset.Fixed.Algebra: Swift.Hashable {}

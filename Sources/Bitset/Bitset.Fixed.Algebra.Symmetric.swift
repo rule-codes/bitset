@@ -19,7 +19,7 @@ extension Bitset.Fixed.Algebra.Symmetric {
 
     @inlinable
     public func difference(_ other: Bitset.Fixed) -> Bitset.Fixed {
-        precondition(capacity == other.capacity, "Capacities must match")
+        precondition(capacity == other.capacity)
         var resultStorage = storage
         for i in resultStorage.indices {
             resultStorage[i] ^= other.storage[i]
@@ -27,3 +27,6 @@ extension Bitset.Fixed.Algebra.Symmetric {
         return Bitset.Fixed(__storage: resultStorage, capacity: capacity)
     }
 }
+
+extension Bitset.Fixed.Algebra.Symmetric: Swift.Equatable {}
+extension Bitset.Fixed.Algebra.Symmetric: Swift.Hashable {}

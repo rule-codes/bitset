@@ -1,5 +1,5 @@
 extension Bitset.Fixed {
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case bounds(Bounds)
 
@@ -11,3 +11,5 @@ extension Bitset.Fixed {
 
 extension Bitset.Fixed.Error {
 }
+
+extension Bitset.Fixed.Error: Swift.Hashable {}

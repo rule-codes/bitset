@@ -20,11 +20,6 @@ extension Bitset.Static {
 }
 
 extension Bitset.Static.Algebra {
-    @usableFromInline
-    static var bitsPerWord: Int { UInt.bitWidth }
-}
-
-extension Bitset.Static.Algebra {
 
     @inlinable
     public func union(_ other: Bitset.Static<wordCount>) -> Bitset.Static<wordCount> {

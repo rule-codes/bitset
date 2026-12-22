@@ -43,3 +43,6 @@ extension Bitset.Relation {
         !zip(storage, other.storage).contains { ($0 & $1) != 0 }
     }
 }
+
+extension Bitset.Relation: Swift.Equatable {}
+extension Bitset.Relation: Swift.Hashable {}

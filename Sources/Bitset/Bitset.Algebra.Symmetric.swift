@@ -16,14 +16,6 @@ extension Bitset.Algebra {
 }
 
 extension Bitset.Algebra.Symmetric {
-    @usableFromInline
-    static var bitsPerWord: Int { UInt.bitWidth }
-
-    @usableFromInline
-    var wordCount: Int { storage.count }
-}
-
-extension Bitset.Algebra.Symmetric {
 
     @inlinable
     public func difference(_ other: Bitset) -> Bitset {
@@ -52,3 +44,6 @@ extension Bitset.Algebra.Symmetric {
         return Bitset(__storage: resultStorage, capacity: resultCapacity)
     }
 }
+
+extension Bitset.Algebra.Symmetric: Swift.Equatable {}
+extension Bitset.Algebra.Symmetric: Swift.Hashable {}

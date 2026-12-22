@@ -24,14 +24,6 @@ extension Bitset {
 }
 
 extension Bitset.Algebra {
-    @usableFromInline
-    static var bitsPerWord: Int { UInt.bitWidth }
-
-    @usableFromInline
-    var wordCount: Int { storage.count }
-}
-
-extension Bitset.Algebra {
 
     @inlinable
     public func union(_ other: Bitset) -> Bitset {
@@ -100,3 +92,6 @@ extension Bitset {
         self = operation(algebra)
     }
 }
+
+extension Bitset.Algebra: Swift.Equatable {}
+extension Bitset.Algebra: Swift.Hashable {}

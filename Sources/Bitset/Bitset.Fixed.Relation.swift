@@ -27,7 +27,7 @@ extension Bitset.Fixed.Relation {
 
     @inlinable
     public func isSubset(of other: Bitset.Fixed) -> Bool {
-        precondition(capacity == other.capacity, "Capacities must match")
+        precondition(capacity == other.capacity)
         return !zip(storage, other.storage).contains { ($0 & ~$1) != 0 }
     }
 
@@ -38,7 +38,10 @@ extension Bitset.Fixed.Relation {
 
     @inlinable
     public func isDisjoint(with other: Bitset.Fixed) -> Bool {
-        precondition(capacity == other.capacity, "Capacities must match")
+        precondition(capacity == other.capacity)
         return !zip(storage, other.storage).contains { ($0 & $1) != 0 }
     }
 }
+
+extension Bitset.Fixed.Relation: Swift.Equatable {}
+extension Bitset.Fixed.Relation: Swift.Hashable {}

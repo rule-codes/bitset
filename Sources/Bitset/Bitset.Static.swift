@@ -26,7 +26,7 @@ extension Bitset.Static {
     @inlinable
     public static var capacity: Int {
         guard let capacity = Bitset.bitCapacity(forWordCount: wordCount) else {
-            preconditionFailure("Word count must have a nonnegative representable bit capacity")
+            preconditionFailure()
         }
         return capacity
     }

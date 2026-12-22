@@ -30,14 +30,6 @@ extension Bitset {
         }
 
         @inlinable
-        public static func buildPartialBlock(first: Void) -> [Int] {
-            []
-        }
-
-        @inlinable
-        public static func buildPartialBlock(first: Never) -> [Int] {}
-
-        @inlinable
         public static func buildPartialBlock(
             accumulated: consuming [Int],
             next: [Int]
@@ -69,11 +61,6 @@ extension Bitset {
         @inlinable
         public static func buildArray(_ components: [[Int]]) -> [Int] {
             components.flatMap { $0 }
-        }
-
-        @inlinable
-        public static func buildLimitedAvailability(_ component: [Int]) -> [Int] {
-            component
         }
     }
 }

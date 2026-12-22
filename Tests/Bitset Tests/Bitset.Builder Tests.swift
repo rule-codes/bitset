@@ -156,6 +156,23 @@ extension `Bitset.Builder Tests`.`Bitset builders combine expressions into disti
         )
     }
 
+    @Test(arguments: [(true, [1, 5]), (false, [1, 7])])
+    func `builders include only the members of the chosen branch`(_ first: Bool, _ expected: [Int]) throws {
+        let bitset = try Bitset {
+            1
+            if first {
+                5
+            } else {
+                7
+            }
+        }
+        #expect(
+            `Bitset.Builder Tests`.`Bitset builders combine expressions into distinct members`.collected(
+                bitset
+            ) == expected
+        )
+    }
+
     @Test
     func `builders accept sequences of members`() throws {
         let bitset = try Bitset {

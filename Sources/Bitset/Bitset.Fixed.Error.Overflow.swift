@@ -5,3 +5,5 @@ extension Bitset.Fixed.Error {
         public init() {}
     }
 }
+
+extension Bitset.Fixed.Error.Overflow: Swift.Hashable {}

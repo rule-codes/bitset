@@ -21,3 +21,5 @@ extension Bitset.Error {
         }
     }
 }
+
+extension Bitset.Error.Bounds: Swift.Hashable {}

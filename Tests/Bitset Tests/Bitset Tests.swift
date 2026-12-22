@@ -205,6 +205,14 @@ extension `Bitset Tests` {
         }
 
         @Test
+        func `a direct visit passes every member in ascending order across storage words`() throws {
+            let set = try Bitset([128, 0, 64, 63])
+            var visited: [Ordinal] = []
+            set.forEach { visited.append($0) }
+            #expect(visited == [0, 63, 64, 128])
+        }
+
+        @Test
         func `union retains members present in either operand`() throws {
             let a = try Bitset([1, 2, 3])
             let b = try Bitset([3, 4, 5])

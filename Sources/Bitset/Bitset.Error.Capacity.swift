@@ -5,3 +5,5 @@ extension Bitset.Error {
         public init() {}
     }
 }
+
+extension Bitset.Error.Capacity: Swift.Hashable {}

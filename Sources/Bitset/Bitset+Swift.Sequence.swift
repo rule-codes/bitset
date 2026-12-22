@@ -29,3 +29,6 @@ extension Bitset: Swift::Sequence {
         Iterator(storage: storage, capacity: capacity)
     }
 }
+
+extension Bitset.Iterator: Swift.Equatable {}
+extension Bitset.Iterator: Swift.Hashable {}

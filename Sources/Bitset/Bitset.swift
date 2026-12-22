@@ -43,7 +43,7 @@ extension Bitset {
 
     @usableFromInline
     static func storageWordCount(for capacity: Int) -> Int {
-        precondition(capacity >= 0, "Capacity must be nonnegative")
+        precondition(capacity >= 0)
         return capacity / bitsPerWord + (capacity % bitsPerWord == 0 ? 0 : 1)
     }
 
@@ -76,9 +76,6 @@ extension Bitset {
         }
         return true
     }
-
-    @usableFromInline
-    var wordCount: Int { storage.count }
 }
 
 extension Bitset {
