@@ -1,0 +1,59 @@
+public import Ordinal
+
+extension Bitset {
+
+    @inlinable
+    public func first(from start: Ordinal) -> Ordinal? {
+        member(offset: 0, from: start)
+    }
+
+    @inlinable
+    public func last(before end: Ordinal) -> Ordinal? {
+        member(offset: -1, from: end)
+    }
+
+    @inlinable
+    public func member(offset: Int, from position: Ordinal) -> Ordinal? {
+        let start = Self.position(position)
+        let first = Swift.min(start / UInt.bitWidth, storage.count)
+        let split = Self.low(start - first * UInt.bitWidth)
+
+        if offset >= 0 {
+            var remaining = offset
+            var index = first
+            while index < storage.count {
+                var word = storage[index]
+                if index == first { word &= ~split }
+                let count = word.nonzeroBitCount
+                if remaining < count {
+                    for _ in 0..<remaining { word &= word &- 1 }
+                    return Self.ordinal(word: index, bit: word.trailingZeroBitCount)
+                }
+                remaining -= count
+                index += 1
+            }
+        } else {
+            var remaining = -(offset + 1)
+            var index = Swift.min(first, storage.count - 1)
+            while index >= 0 {
+                var word = storage[index]
+                if index == first { word &= split }
+                let count = word.nonzeroBitCount
+                if remaining < count {
+                    for _ in 0..<remaining {
+                        word &= ~(1 &<< (UInt.bitWidth - 1 - word.leadingZeroBitCount))
+                    }
+                    return Self.ordinal(word: index, bit: UInt.bitWidth - 1 - word.leadingZeroBitCount)
+                }
+                remaining -= count
+                index -= 1
+            }
+        }
+        return nil
+    }
+
+    @usableFromInline
+    static func ordinal(word index: Int, bit: Int) -> Ordinal {
+        Ordinal(UInt(bitPattern: index * UInt.bitWidth + bit))
+    }
+}

@@ -257,3 +257,80 @@ extension Bitset: Swift::Hashable {
         }
     }
 }
+
+extension Bitset {
+
+    @inlinable
+    public mutating func formUnion(_ other: Bitset) {
+        extend(toWordCount: other.storage.count, capacity: other.storedCapacity)
+        for index in other.storage.indices {
+            storage[index] |= other.storage[index]
+        }
+    }
+
+    @inlinable
+    public mutating func formIntersection(_ other: Bitset) {
+        for index in storage.indices {
+            storage[index] &= other.word(at: index)
+        }
+    }
+
+    @inlinable
+    public mutating func subtract(_ other: Bitset) {
+        for index in 0..<Swift.min(storage.count, other.storage.count) {
+            storage[index] &= ~other.storage[index]
+        }
+    }
+
+    @inlinable
+    public mutating func formSymmetricDifference(_ other: Bitset) {
+        extend(toWordCount: other.storage.count, capacity: other.storedCapacity)
+        for index in other.storage.indices {
+            storage[index] ^= other.storage[index]
+        }
+    }
+
+    @usableFromInline
+    mutating func extend(toWordCount count: Int, capacity: Int) {
+        if count > storage.count {
+            storage.append(contentsOf: repeatElement(0, count: count - storage.count))
+        }
+        storedCapacity = Swift.max(storedCapacity, capacity)
+    }
+}
+
+extension Bitset {
+
+    @inlinable
+    public init(words: some Swift.Sequence<UInt>) {
+        let storage = ContiguousArray(words)
+        self.init(__storage: storage, capacity: storage.count * UInt.bitWidth)
+    }
+
+    @inlinable
+    public var wordCount: Int {
+        var count = storage.count
+        while count > 0 && storage[count - 1] == 0 {
+            count -= 1
+        }
+        return count
+    }
+
+    @inlinable
+    public func word(at index: Int) -> UInt {
+        index >= 0 && index < storage.count ? storage[index] : 0
+    }
+
+    @inlinable
+    public mutating func compact() {
+        let count = wordCount
+        guard count < storage.count else { return }
+        storage.removeLast(storage.count - count)
+        storedCapacity = Swift.min(storedCapacity, count * UInt.bitWidth)
+    }
+
+    @inlinable
+    public mutating func reserve(minimum: Cardinal) {
+        storage.reserveCapacity(Self.storageWordCount(for: Int(bitPattern: minimum)))
+    }
+}
