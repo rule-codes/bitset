@@ -34,7 +34,7 @@ extension Bitset {
             }
         } else {
             var remaining = -(offset + 1)
-            var index = Swift.min(first, storage.count - 1)
+            var index = Swift.min(first, storage.endIndex - 1)
             while index >= 0 {
                 var word = storage[index]
                 if index == first { word &= split }
