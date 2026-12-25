@@ -24,6 +24,10 @@ let package = Package(
             branch: "main"
         ),
         .package(
+            url: "https://github.com/rule-codes/difference",
+            branch: "main"
+        ),
+        .package(
             url: "https://github.com/rule-codes/iterator",
             branch: "main"
         ),
@@ -33,6 +37,7 @@ let package = Package(
             name: "Bitset",
             dependencies: [
                 .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Difference", package: "difference"),
                 .product(name: "Iterator", package: "iterator"),
                 .product(name: "Ordinal", package: "ordinal"),
             ],

@@ -271,7 +271,7 @@ extension Bitset {
     @inlinable
     public mutating func formIntersection(_ other: Bitset) {
         for index in storage.indices {
-            storage[index] &= other.word(at: index)
+            storage[index] &= other.word(at: Ordinal(UInt(index)))
         }
     }
 
@@ -317,8 +317,9 @@ extension Bitset {
     }
 
     @inlinable
-    public func word(at index: Int) -> UInt {
-        index >= 0 && index < storage.count ? storage[index] : 0
+    public func word(at index: Ordinal) -> UInt {
+        let position = Self.position(index)
+        return position < storage.count ? storage[position] : 0
     }
 
     @inlinable

@@ -1,3 +1,4 @@
+public import Difference
 public import Ordinal
 
 extension Bitset {
@@ -13,7 +14,8 @@ extension Bitset {
     }
 
     @inlinable
-    public func member(offset: Int, from position: Ordinal) -> Ordinal? {
+    public func member(offset: Difference, from position: Ordinal) -> Ordinal? {
+        guard let offset = Int(exactly: offset) else { return nil }
         let start = Self.position(position)
         let first = Swift.min(start / UInt.bitWidth, storage.count)
         let split = Self.low(start - first * UInt.bitWidth)

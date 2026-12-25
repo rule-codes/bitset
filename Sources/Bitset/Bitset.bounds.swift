@@ -1,3 +1,4 @@
+public import Cardinal
 public import Ordinal
 
 extension Bitset {
@@ -39,13 +40,13 @@ extension Bitset {
     }
 
     @inlinable
-    public func count(in range: Swift.Range<Ordinal>) -> Int {
+    public func count(in range: Swift.Range<Ordinal>) -> Cardinal {
         let (lower, upper) = Self.bounds(range)
         var total = 0
         for index in words(from: lower, to: upper) {
             total += (storage[index] & Self.mask(word: index, from: lower, to: upper)).nonzeroBitCount
         }
-        return total
+        return Cardinal(UInt(total))
     }
 
     @usableFromInline

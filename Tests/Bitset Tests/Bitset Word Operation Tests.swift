@@ -80,7 +80,7 @@ struct `Bitset Word Operation Tests` {
             symmetric.formSymmetricDifference(range)
             #expect(Self.members(symmetric) == x.symmetricDifference(y).sorted())
 
-            #expect(a.count(in: range) == x.intersection(y).count)
+            #expect(a.count(in: range) == Cardinal(UInt(x.intersection(y).count)))
         }
     }
 
@@ -94,7 +94,7 @@ struct `Bitset Word Operation Tests` {
             for offset in [-66, -2, -1, 0, 1, 66] {
                 let index = below + offset
                 let expected = sorted.indices.contains(index) ? Self.ordinal(sorted[index]) : nil
-                #expect(set.member(offset: offset, from: Self.ordinal(position)) == expected)
+                #expect(set.member(offset: Difference(exactly: offset), from: Self.ordinal(position)) == expected)
             }
             #expect(set.first(from: Self.ordinal(position)) == sorted.first { $0 >= position }.map(Self.ordinal))
             #expect(set.last(before: Self.ordinal(position)) == sorted.last { $0 < position }.map(Self.ordinal))
