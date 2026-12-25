@@ -308,12 +308,12 @@ extension Bitset {
     }
 
     @inlinable
-    public var wordCount: Int {
+    public var words: Swift::ArraySlice<UInt> {
         var count = storage.count
         while count > 0 && storage[count - 1] == 0 {
             count -= 1
         }
-        return count
+        return storage[..<count]
     }
 
     @inlinable
@@ -324,7 +324,7 @@ extension Bitset {
 
     @inlinable
     public mutating func compact() {
-        let count = wordCount
+        let count = words.count
         guard count < storage.count else { return }
         storage.removeLast(storage.count - count)
         storedCapacity = Swift.min(storedCapacity, count * UInt.bitWidth)

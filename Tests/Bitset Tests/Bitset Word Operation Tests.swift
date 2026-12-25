@@ -105,11 +105,11 @@ struct `Bitset Word Operation Tests` {
     func `words give the members and compacting drops the empty tail`() throws {
         var set = Bitset(words: [0b101, 0, 1, 0, 0])
         #expect(Self.members(set) == [0, 2, 128])
-        #expect(set.wordCount == 3)
+        #expect(set.words.count == 3)
         #expect(set.word(at: 0) == 0b101)
         #expect(set.word(at: 9) == 0)
         set.compact()
-        #expect(set.wordCount == 3)
+        #expect(set.words.count == 3)
         #expect(set.capacity == 192)
         set.reserve(minimum: Cardinal(UInt(1000)))
         #expect(Self.members(set) == [0, 2, 128])
