@@ -5,7 +5,16 @@ extension Bitset {
 
     @inlinable
     public func first(from start: Ordinal) -> Ordinal? {
-        member(offset: 0, from: start)
+        let start = Self.position(start)
+        var index = start / UInt.bitWidth
+        guard index < storage.count else { return nil }
+        var word = storage[index] & ~Self.low(start - index * UInt.bitWidth)
+        while word == 0 {
+            index &+= 1
+            guard index < storage.count else { return nil }
+            word = storage[index]
+        }
+        return Self.ordinal(word: index, bit: word.trailingZeroBitCount)
     }
 
     @inlinable
