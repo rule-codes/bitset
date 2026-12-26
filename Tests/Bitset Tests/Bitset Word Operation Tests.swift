@@ -114,4 +114,13 @@ struct `Bitset Word Operation Tests` {
         set.reserve(minimum: Cardinal(UInt(1000)))
         #expect(Self.members(set) == [0, 2, 128])
     }
+
+    @Test(arguments: [(members: [], words: 0), (members: [63], words: 1), (members: [64], words: 2), (members: [1, 200], words: 4)])
+    func `the occupied word count ends at the last word with a member`(_ row: (members: [Int], words: Int)) throws {
+        var set = try Bitset(row.members)
+        #expect(set.occupiedWordCount == row.words)
+        try set.insert(Ordinal(500))
+        try set.remove(Ordinal(500))
+        #expect(set.occupiedWordCount == row.words)
+    }
 }

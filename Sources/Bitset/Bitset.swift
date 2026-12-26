@@ -85,7 +85,7 @@ extension Bitset {
         contains(bit: Int(bitPattern: member))
     }
 
-    @usableFromInline
+    @inlinable
     func contains(bit member: Int) -> Bool {
         guard member >= 0 && member < capacity else { return false }
         let wordIndex = member / Self.bitsPerWord
@@ -308,12 +308,17 @@ extension Bitset {
     }
 
     @inlinable
-    public var words: Swift::ArraySlice<UInt> {
+    public var occupiedWordCount: Int {
         var count = storage.count
         while count > 0 && storage[count - 1] == 0 {
             count -= 1
         }
-        return storage[..<count]
+        return count
+    }
+
+    @inlinable
+    public var words: Swift::ArraySlice<UInt> {
+        storage[..<occupiedWordCount]
     }
 
     @inlinable
@@ -324,7 +329,7 @@ extension Bitset {
 
     @inlinable
     public mutating func compact() {
-        let count = words.count
+        let count = occupiedWordCount
         guard count < storage.count else { return }
         storage.removeLast(storage.count - count)
         storedCapacity = Swift.min(storedCapacity, count * UInt.bitWidth)
