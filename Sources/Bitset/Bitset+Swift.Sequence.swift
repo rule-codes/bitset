@@ -1,4 +1,5 @@
 public import Iterator
+public import Ordinal
 
 extension Bitset: Swift::Sequence {
 
@@ -22,11 +23,24 @@ extension Bitset: Swift::Sequence {
             self.wordIndex = 0
             self.currentWord = storage.isEmpty ? 0 : storage[0]
         }
+
+        @usableFromInline
+        init(storage: ContiguousArray<UInt>, capacity: Int, from start: Int) {
+            self.storage = storage
+            self.capacity = capacity
+            self.wordIndex = Swift.min(start / UInt.bitWidth, storage.count)
+            self.currentWord = wordIndex < storage.count ? storage[wordIndex] & ~Bitset.low(start % UInt.bitWidth) : 0
+        }
     }
 
     @inlinable
     public func makeIterator() -> Iterator {
         Iterator(storage: storage, capacity: capacity)
+    }
+
+    @inlinable
+    public func makeIterator(from start: Ordinal) -> Iterator {
+        Iterator(storage: storage, capacity: capacity, from: Self.position(start))
     }
 }
 

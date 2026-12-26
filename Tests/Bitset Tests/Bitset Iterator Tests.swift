@@ -27,5 +27,16 @@ extension `Bitset Iterator Tests` {
             }
             return result
         }
+
+        @Test
+        func `starts at the first member at or after the position`() throws {
+            let bitset = try Bitset([2, 63, 64, 130])
+            for start in 0...140 {
+                var iterator = bitset.makeIterator(from: Ordinal(UInt(start)))
+                var found: [Ordinal] = []
+                while let member = iterator.next() { found.append(member) }
+                #expect(found == [2, 63, 64, 130].filter { $0 >= start }.map { Ordinal(UInt($0)) })
+            }
+        }
     }
 }
