@@ -5,9 +5,7 @@ extension Bitset {
 
     public struct Fixed: Sendable {
         @usableFromInline
-        var storage: ContiguousArray<UInt>
-
-        public let capacity: Int
+        var members: Bitset
 
         @inlinable
         public init(capacity: Cardinal) throws(Bitset.Fixed.Error) {
@@ -19,42 +17,23 @@ extension Bitset {
             guard capacity >= 0 else {
                 throw .invalidCapacity(.init())
             }
-            let wordCount = Bitset.storageWordCount(for: capacity)
-            self.storage = ContiguousArray(repeating: 0, count: wordCount)
-            self.capacity = capacity
-        }
-
-        @usableFromInline
-        init(__storage: ContiguousArray<UInt>, capacity: Int) {
-            self.storage = __storage
-            self.capacity = capacity
+            self.members = Bitset(zeroed: capacity)
         }
     }
 }
 
 extension Bitset.Fixed {
-    @usableFromInline
-    static var bitsPerWord: Int { UInt.bitWidth }
+    @inlinable
+    public var capacity: Int { members.capacity }
 }
 
 extension Bitset.Fixed {
 
     @inlinable
-    public var count: Int {
-        var total = 0
-        for word in storage {
-            total += word.nonzeroBitCount
-        }
-        return total
-    }
+    public var count: Int { members.count }
 
     @inlinable
-    public var isEmpty: Bool {
-        for word in storage {
-            if word != 0 { return false }
-        }
-        return true
-    }
+    public var isEmpty: Bool { members.isEmpty }
 }
 
 extension Bitset.Fixed {
@@ -64,13 +43,9 @@ extension Bitset.Fixed {
         contains(bit: Int(bitPattern: member))
     }
 
-    @usableFromInline
+    @inlinable
     func contains(bit member: Int) -> Bool {
-        guard member >= 0 && member < capacity else { return false }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        return (storage[wordIndex] & mask) != 0
+        members.contains(bit: member)
     }
 }
 
@@ -85,18 +60,13 @@ extension Bitset.Fixed {
     @usableFromInline
     @discardableResult
     mutating func insert(bit member: Int) throws(Bitset.Fixed.Error) -> Bool {
-        guard member >= 0 && member < capacity else {
-            if member >= capacity {
-                throw .overflow(.init())
-            }
+        guard member >= 0 else {
             throw .bounds(.init(bit: member, capacity: capacity))
         }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        let wasSet = (storage[wordIndex] & mask) != 0
-        storage[wordIndex] |= mask
-        return !wasSet
+        guard member < capacity else {
+            throw .overflow(.init())
+        }
+        return members.set(bit: member)
     }
 
     @inlinable
@@ -111,19 +81,12 @@ extension Bitset.Fixed {
         guard member >= 0 && member < capacity else {
             throw .bounds(.init(bit: member, capacity: capacity))
         }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        let wasSet = (storage[wordIndex] & mask) != 0
-        storage[wordIndex] &= ~mask
-        return wasSet
+        return members.unset(bit: member)
     }
 
     @inlinable
     public mutating func removeAll() {
-        for i in storage.indices {
-            storage[i] = 0
-        }
+        members.removeAll()
     }
 }
 
@@ -131,16 +94,7 @@ extension Bitset.Fixed {
 
     @inlinable
     public func forEach(_ body: (Ordinal) -> Void) {
-        for (wordIndex, var word) in storage.enumerated() {
-            while word != 0 {
-                let bitIndex = word.trailingZeroBitCount
-                let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
-                if globalIndex < capacity {
-                    body(Ordinal(UInt(bitPattern: globalIndex)))
-                }
-                word &= word - 1
-            }
-        }
+        members.forEach(body)
     }
 }
 
@@ -148,7 +102,7 @@ extension Bitset.Fixed: Swift::Equatable {
 
     @inlinable
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        lhs.capacity == rhs.capacity && lhs.storage == rhs.storage
+        lhs.capacity == rhs.capacity && lhs.members.storage == rhs.members.storage
     }
 }
 
@@ -157,7 +111,7 @@ extension Bitset.Fixed: Swift::Hashable {
     @inlinable
     public func hash(into hasher: inout Hasher) {
         hasher.combine(capacity)
-        hasher.combine(storage)
+        hasher.combine(members)
     }
 }
 

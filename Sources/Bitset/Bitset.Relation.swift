@@ -27,10 +27,10 @@ extension Bitset.Relation {
 
     @inlinable
     public func isSubset(of other: Bitset) -> Bool {
-        !storage.indices.contains { i in
-            let otherWord = i < other.storage.count ? other.storage[i] : 0
-            return (storage[i] & ~otherWord) != 0
+        for (index, word) in storage.enumerated() where word & ~(other.word(index) ?? 0) != 0 {
+            return false
         }
+        return true
     }
 
     @inlinable

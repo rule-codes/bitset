@@ -8,9 +8,7 @@ extension Bitset {
         let (lower, upper) = Self.bounds(range)
         guard lower < upper else { return }
         extend(toWordCount: Self.storageWordCount(for: upper), capacity: upper)
-        for index in (lower / UInt.bitWidth)..<Self.storageWordCount(for: upper) {
-            storage[index] |= Self.mask(word: index, from: lower, to: upper)
-        }
+        update(from: lower, to: upper) { $0 |= $1 }
     }
 
     @inlinable
@@ -24,9 +22,7 @@ extension Bitset {
     @inlinable
     public mutating func subtract(_ range: Swift.Range<Ordinal>) {
         let (lower, upper) = Self.bounds(range)
-        for index in words(from: lower, to: upper) {
-            storage[index] &= ~Self.mask(word: index, from: lower, to: upper)
-        }
+        update(from: lower, to: upper) { $0 &= ~$1 }
     }
 
     @inlinable
@@ -34,19 +30,20 @@ extension Bitset {
         let (lower, upper) = Self.bounds(range)
         guard lower < upper else { return }
         extend(toWordCount: Self.storageWordCount(for: upper), capacity: upper)
-        for index in (lower / UInt.bitWidth)..<Self.storageWordCount(for: upper) {
-            storage[index] ^= Self.mask(word: index, from: lower, to: upper)
-        }
+        update(from: lower, to: upper) { $0 ^= $1 }
     }
 
     @inlinable
     public func count(in range: Swift.Range<Ordinal>) -> Cardinal {
         let (lower, upper) = Self.bounds(range)
+        let end = Self.storageWordCount(for: upper)
+        var index = lower / UInt.bitWidth
         var total = 0
-        for index in words(from: lower, to: upper) {
-            total += (storage[index] & Self.mask(word: index, from: lower, to: upper)).nonzeroBitCount
+        while index < end, let word = word(index) {
+            total &+= (word & Self.mask(word: index, from: lower, to: upper)).nonzeroBitCount
+            index &+= 1
         }
-        return Cardinal(UInt(total))
+        return Cardinal(UInt(bitPattern: total))
     }
 
     @usableFromInline
@@ -59,16 +56,19 @@ extension Bitset {
         Int(clamping: UInt(bitPattern: Int(bitPattern: ordinal)))
     }
 
-    @usableFromInline
-    func words(from lower: Int, to upper: Int) -> Swift.Range<Int> {
-        let end = Swift.min(storage.count, upper / UInt.bitWidth + (upper % UInt.bitWidth == 0 ? 0 : 1))
-        return Swift.min(lower / UInt.bitWidth, end)..<end
+    @inlinable
+    mutating func update(from lower: Int, to upper: Int, _ change: (inout UInt, UInt) -> Void) {
+        let end = Self.storageWordCount(for: upper)
+        var index = lower / UInt.bitWidth
+        while index < end, update(word: index, { change(&$0, Self.mask(word: index, from: lower, to: upper)) }) {
+            index &+= 1
+        }
     }
 
     @usableFromInline
     static func mask(word index: Int, from lower: Int, to upper: Int) -> UInt {
-        let base = index * UInt.bitWidth
-        return low(upper - base) & ~low(lower - base)
+        let base = index &* UInt.bitWidth
+        return low(upper &- base) & ~low(lower &- base)
     }
 
     @usableFromInline

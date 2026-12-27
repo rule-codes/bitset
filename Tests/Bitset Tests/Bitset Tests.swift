@@ -411,5 +411,11 @@ extension `Bitset Tests` {
             #expect(desc.contains("2"))
             #expect(desc.contains("3"))
         }
+
+        @Test
+        func `descriptions show ten members and mark that more follow`() throws {
+            #expect(try Bitset(0..<10).description == "Bitset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9})")
+            #expect(try Bitset(0..<11).description == "Bitset({0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ...})")
+        }
     }
 }

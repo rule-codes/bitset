@@ -2,7 +2,7 @@ extension Bitset.Static {
 
     @inlinable
     public var relation: Relation {
-        Relation(storage: storage)
+        Relation(self)
     }
 }
 
@@ -10,11 +10,11 @@ extension Bitset.Static {
 
     public struct Relation: Sendable {
         @usableFromInline
-        let storage: InlineArray<wordCount, UInt>
+        let operand: Bitset.Static<wordCount>
 
         @usableFromInline
-        init(storage: InlineArray<wordCount, UInt>) {
-            self.storage = storage
+        init(_ operand: Bitset.Static<wordCount>) {
+            self.operand = operand
         }
     }
 }
@@ -23,16 +23,16 @@ extension Bitset.Static.Relation {
 
     @inlinable
     public func isSubset(of other: Bitset.Static<wordCount>) -> Bool {
-        !(0..<wordCount).contains { (storage[$0] & ~other.storage[$0]) != 0 }
+        !operand.storage.indices.contains { operand.word($0) & ~other.word($0) != 0 }
     }
 
     @inlinable
     public func isSuperset(of other: Bitset.Static<wordCount>) -> Bool {
-        other.relation.isSubset(of: Bitset.Static<wordCount>(__storage: storage))
+        other.relation.isSubset(of: operand)
     }
 
     @inlinable
     public func isDisjoint(with other: Bitset.Static<wordCount>) -> Bool {
-        !(0..<wordCount).contains { (storage[$0] & other.storage[$0]) != 0 }
+        !operand.storage.indices.contains { operand.word($0) & other.word($0) != 0 }
     }
 }

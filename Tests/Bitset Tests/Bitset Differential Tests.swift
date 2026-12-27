@@ -171,13 +171,34 @@ extension `Bitset Differential Tests` {
             )
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `fixed algebra rejects mismatched capacity domains`() async {
-            await #expect(processExitsWith: .failure) {
-                let left = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: 63)))
-                let right = try Bitset.Fixed(capacity: Cardinal(UInt(bitPattern: 64)))
-                _ = left.algebra.union(right)
-            }
+        @Test(arguments: [0, 1, 63, 64, 65, 130], [0, 1, 63, 64, 65, 130])
+        func `fixed sets of any two capacities combine as finite integer sets`(
+            _ leftCapacity: Int,
+            _ rightCapacity: Int
+        ) throws {
+            let leftMembers = Set((0..<leftCapacity).filter { $0 % 3 != 1 })
+            let rightMembers = Set((0..<rightCapacity).filter { $0 % 2 == 0 || $0 == rightCapacity - 1 })
+            var left = try Bitset.Fixed(capacity: Cardinal(UInt(leftCapacity)))
+            var right = try Bitset.Fixed(capacity: Cardinal(UInt(rightCapacity)))
+            for value in leftMembers { try left.insert(Ordinal(UInt(value))) }
+            for value in rightMembers { try right.insert(Ordinal(UInt(value))) }
+
+            let union = left.algebra.union(right)
+            let intersection = left.algebra.intersection(right)
+            let subtraction = left.algebra.subtract(right)
+            let symmetric = left.algebra.symmetric.difference(right)
+            #expect(members(union) == ordinals(leftMembers.union(rightMembers)))
+            #expect(members(intersection) == ordinals(leftMembers.intersection(rightMembers)))
+            #expect(members(subtraction) == ordinals(leftMembers.subtracting(rightMembers)))
+            #expect(members(symmetric) == ordinals(leftMembers.symmetricDifference(rightMembers)))
+            #expect(union.capacity == max(leftCapacity, rightCapacity))
+            #expect(symmetric.capacity == max(leftCapacity, rightCapacity))
+            #expect(intersection.capacity == leftCapacity)
+            #expect(subtraction.capacity == leftCapacity)
+            #expect(union.isEmpty == leftMembers.union(rightMembers).isEmpty)
+            #expect(left.relation.isSubset(of: right) == leftMembers.isSubset(of: rightMembers))
+            #expect(left.relation.isSuperset(of: right) == leftMembers.isSuperset(of: rightMembers))
+            #expect(left.relation.isDisjoint(with: right) == leftMembers.isDisjoint(with: rightMembers))
         }
     }
 }

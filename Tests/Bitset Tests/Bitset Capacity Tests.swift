@@ -22,6 +22,33 @@ extension `Bitset Capacity Tests` {
         }
 
         @Test
+        func `a word count of no or fewer bits is zero and of others is the rounded quotient`() {
+            #expect(Bitset.storageWordCount(for: -1) == 0)
+            #expect(Bitset.storageWordCount(for: Int.min) == 0)
+            var bits = Int.max
+            while bits > 0 {
+                #expect(Bitset.storageWordCount(for: bits) == bits / 64 + (bits % 64 == 0 ? 0 : 1))
+                bits = bits / 5 * 3
+            }
+        }
+
+        @Test
+        func `the last bit of the last word is the largest position`() {
+            let last = Int.max / UInt.bitWidth
+            #expect(Bitset.ordinal(word: last, bit: 0) == Ordinal(UInt(last * UInt.bitWidth)))
+            #expect(Bitset.ordinal(word: last, bit: UInt.bitWidth - 1) == Ordinal(UInt(Int.max)))
+            #expect(Bitset.mask(word: last, from: 0, to: Int.max) == UInt.max >> 1)
+            #expect(Bitset.mask(word: last, from: Int.max - 1, to: Int.max) == 1 << (UInt.bitWidth - 2))
+            #expect(Bitset.mask(word: 0, from: Int.max, to: Int.max) == 0)
+        }
+
+        @Test
+        func `an inline set of more words than positions exist has no capacity`() {
+            #expect(Bitset.Static<0x0200_0000_0000_0000>.capacity == 0)
+            #expect(Bitset.Static<3>.capacity == 192)
+        }
+
+        @Test
         func `static word capacities accept the largest representable product and reject overflow`() {
             let last = Int.max / UInt.bitWidth
             #expect(Bitset.bitCapacity(forWordCount: 0) == 0)

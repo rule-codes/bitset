@@ -4,16 +4,14 @@ extension Bitset.Iterator {
 
     @inlinable
     public mutating func next() -> Ordinal? {
-        guard wordIndex < storage.count else { return nil }
         while currentWord == 0 {
-            wordIndex += 1
-            guard wordIndex < storage.count else { return nil }
-            currentWord = storage[wordIndex]
+            guard let word = members.word(wordIndex &+ 1) else { return nil }
+            wordIndex &+= 1
+            currentWord = word
         }
 
         let bit = currentWord.trailingZeroBitCount
         currentWord &= currentWord &- 1
-        let member = wordIndex * UInt.bitWidth + bit
-        return member < capacity ? Ordinal(UInt(bitPattern: member)) : nil
+        return Bitset.ordinal(word: wordIndex, bit: bit)
     }
 }

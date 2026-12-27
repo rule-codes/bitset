@@ -2,7 +2,7 @@ extension Bitset.Fixed {
 
     @inlinable
     public var relation: Relation {
-        Relation(storage: storage, capacity: capacity)
+        Relation(self)
     }
 }
 
@@ -10,15 +10,11 @@ extension Bitset.Fixed {
 
     public struct Relation: Sendable {
         @usableFromInline
-        let storage: ContiguousArray<UInt>
+        let operand: Bitset.Fixed
 
         @usableFromInline
-        let capacity: Int
-
-        @usableFromInline
-        init(storage: ContiguousArray<UInt>, capacity: Int) {
-            self.storage = storage
-            self.capacity = capacity
+        init(_ operand: Bitset.Fixed) {
+            self.operand = operand
         }
     }
 }
@@ -27,19 +23,17 @@ extension Bitset.Fixed.Relation {
 
     @inlinable
     public func isSubset(of other: Bitset.Fixed) -> Bool {
-        precondition(capacity == other.capacity)
-        return !zip(storage, other.storage).contains { ($0 & ~$1) != 0 }
+        operand.members.relation.isSubset(of: other.members)
     }
 
     @inlinable
     public func isSuperset(of other: Bitset.Fixed) -> Bool {
-        other.relation.isSubset(of: Bitset.Fixed(__storage: storage, capacity: capacity))
+        operand.members.relation.isSuperset(of: other.members)
     }
 
     @inlinable
     public func isDisjoint(with other: Bitset.Fixed) -> Bool {
-        precondition(capacity == other.capacity)
-        return !zip(storage, other.storage).contains { ($0 & $1) != 0 }
+        operand.members.relation.isDisjoint(with: other.members)
     }
 }
 

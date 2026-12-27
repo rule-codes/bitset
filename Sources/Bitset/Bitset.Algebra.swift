@@ -27,56 +27,23 @@ extension Bitset.Algebra {
 
     @inlinable
     public func union(_ other: Bitset) -> Bitset {
-        var resultStorage = storage
-        var resultCapacity = capacity
-
-        if other.storedCapacity > capacity {
-            let newCapacity = other.storedCapacity
-            let newWordCount = other.storage.count
-            let oldWordCount = resultStorage.count
-
-            if newWordCount > oldWordCount {
-                resultStorage.reserveCapacity(newWordCount)
-                for _ in oldWordCount..<newWordCount {
-                    resultStorage.append(0)
-                }
-            }
-            resultCapacity = newCapacity
-        }
-
-        let minWords = Swift::min(resultStorage.count, other.storage.count)
-        for i in 0..<minWords {
-            resultStorage[i] |= other.storage[i]
-        }
-
-        return Bitset(__storage: resultStorage, capacity: resultCapacity)
+        var result = Bitset(__storage: storage, capacity: capacity)
+        result.formUnion(other)
+        return result
     }
 
     @inlinable
     public func intersection(_ other: Bitset) -> Bitset {
-        var resultStorage = storage
-
-        let minWords = Swift::min(resultStorage.count, other.storage.count)
-        for i in 0..<minWords {
-            resultStorage[i] &= other.storage[i]
-        }
-        for i in minWords..<resultStorage.count {
-            resultStorage[i] = 0
-        }
-
-        return Bitset(__storage: resultStorage, capacity: capacity)
+        var result = Bitset(__storage: storage, capacity: capacity)
+        result.formIntersection(other)
+        return result
     }
 
     @inlinable
     public func subtract(_ other: Bitset) -> Bitset {
-        var resultStorage = storage
-
-        let minWords = Swift::min(resultStorage.count, other.storage.count)
-        for i in 0..<minWords {
-            resultStorage[i] &= ~other.storage[i]
-        }
-
-        return Bitset(__storage: resultStorage, capacity: capacity)
+        var result = Bitset(__storage: storage, capacity: capacity)
+        result.subtract(other)
+        return result
     }
 
     @inlinable

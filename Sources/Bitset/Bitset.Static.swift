@@ -8,27 +8,15 @@ extension Bitset {
 
         @inlinable
         public init() {
-            _ = Self.capacity
             self.storage = InlineArray(repeating: 0)
-        }
-
-        @usableFromInline
-        init(__storage: InlineArray<wordCount, UInt>) {
-            self.storage = __storage
         }
     }
 }
 
 extension Bitset.Static {
-    @usableFromInline
-    static var bitsPerWord: Int { UInt.bitWidth }
-
     @inlinable
     public static var capacity: Int {
-        guard let capacity = Bitset.bitCapacity(forWordCount: wordCount) else {
-            preconditionFailure()
-        }
-        return capacity
+        Bitset.bitCapacity(forWordCount: wordCount) ?? 0
     }
 }
 
@@ -40,15 +28,18 @@ extension Bitset.Static {
     @inlinable
     public var count: Int {
         var total = 0
-        for i in 0..<wordCount {
-            total += storage[i].nonzeroBitCount
+        for i in storage.indices {
+            total &+= storage[i].nonzeroBitCount
         }
         return total
     }
 
     @inlinable
     public var isEmpty: Bool {
-        !(0..<wordCount).contains { storage[$0] != 0 }
+        for i in storage.indices where storage[i] != 0 {
+            return false
+        }
+        return true
     }
 }
 
@@ -59,13 +50,30 @@ extension Bitset.Static {
         contains(bit: Int(bitPattern: member))
     }
 
-    @usableFromInline
+    @inlinable
     func contains(bit member: Int) -> Bool {
-        guard member >= 0 && member < Self.capacity else { return false }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        return (storage[wordIndex] & mask) != 0
+        word(Bitset.index(bit: member)) & Bitset.mask(bit: member) != 0
+    }
+
+    @inlinable
+    func word(_ index: Int) -> UInt {
+        index >= 0 && index < storage.count ? storage[index] : 0
+    }
+
+    @inlinable
+    func merged(_ other: Self, _ combine: (UInt, UInt) -> UInt) -> Self {
+        var result = self
+        for index in result.storage.indices {
+            result.storage[index] = combine(result.storage[index], other.storage[index])
+        }
+        return result
+    }
+
+    @inlinable
+    mutating func update(word index: Int, _ change: (inout UInt) -> Void) -> Bool {
+        guard index >= 0 && index < storage.count else { return false }
+        change(&storage[index])
+        return true
     }
 }
 
@@ -80,17 +88,16 @@ extension Bitset.Static {
     @usableFromInline
     @discardableResult
     mutating func insert(bit member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
-        guard member >= 0 && member < Self.capacity else {
-            if member >= Self.capacity {
-                throw .overflow(.init())
-            }
+        guard member >= 0 else {
             throw .bounds(.init(bit: member, capacity: Self.capacity))
         }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        let wasSet = (storage[wordIndex] & mask) != 0
-        storage[wordIndex] |= mask
+        let mask = Bitset.mask(bit: member)
+        var wasSet = false
+        let isHeld = update(word: Bitset.index(bit: member)) { word in
+            wasSet = word & mask != 0
+            word |= mask
+        }
+        guard isHeld else { throw .overflow(.init()) }
         return !wasSet
     }
 
@@ -103,20 +110,19 @@ extension Bitset.Static {
     @usableFromInline
     @discardableResult
     mutating func remove(bit member: Int) throws(Bitset.Static<wordCount>.Error) -> Bool {
-        guard member >= 0 && member < Self.capacity else {
-            throw .bounds(.init(bit: member, capacity: Self.capacity))
+        let mask = Bitset.mask(bit: member)
+        var wasSet = false
+        let isHeld = update(word: Bitset.index(bit: member)) { word in
+            wasSet = word & mask != 0
+            word &= ~mask
         }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        let wasSet = (storage[wordIndex] & mask) != 0
-        storage[wordIndex] &= ~mask
+        guard isHeld else { throw .bounds(.init(bit: member, capacity: Self.capacity)) }
         return wasSet
     }
 
     @inlinable
     public mutating func removeAll() {
-        for i in 0..<wordCount {
+        for i in storage.indices {
             storage[i] = 0
         }
     }
@@ -126,13 +132,11 @@ extension Bitset.Static {
 
     @inlinable
     public func forEach(_ body: (Ordinal) -> Void) {
-        for wordIndex in 0..<wordCount {
+        for wordIndex in storage.indices {
             var word = storage[wordIndex]
             while word != 0 {
-                let bitIndex = word.trailingZeroBitCount
-                let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
-                body(Ordinal(UInt(bitPattern: globalIndex)))
-                word &= word - 1
+                body(Bitset.ordinal(word: wordIndex, bit: word.trailingZeroBitCount))
+                word &= word &- 1
             }
         }
     }
@@ -142,7 +146,7 @@ extension Bitset.Static: Swift::Equatable {
 
     @inlinable
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        !(0..<wordCount).contains { lhs.storage[$0] != rhs.storage[$0] }
+        !lhs.storage.indices.contains { lhs.word($0) != rhs.word($0) }
     }
 }
 
@@ -150,7 +154,7 @@ extension Bitset.Static: Swift::Hashable {
 
     @inlinable
     public func hash(into hasher: inout Hasher) {
-        for i in 0..<wordCount {
+        for i in storage.indices {
             hasher.combine(storage[i])
         }
     }

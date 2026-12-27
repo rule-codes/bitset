@@ -115,6 +115,51 @@ struct `Bitset Word Operation Tests` {
         #expect(Self.members(set) == [0, 2, 128])
     }
 
+    @Test
+    func `a set without members has no words`() throws {
+        var set = Bitset()
+        #expect(set.words.isEmpty)
+        try set.insert(100)
+        #expect(set.words.count == 2)
+        try set.remove(100)
+        #expect(set.words.isEmpty)
+    }
+
+    @Test
+    func `an empty range changes neither members nor capacity`() throws {
+        let original = try Bitset([3])
+        var set = original
+        set.formUnion(Ordinal(100)..<Ordinal(100))
+        #expect(set == original)
+        #expect(set.capacity == original.capacity)
+        set.formSymmetricDifference(Ordinal(100)..<Ordinal(100))
+        #expect(set == original)
+        #expect(set.capacity == original.capacity)
+    }
+
+    @Test
+    func `compacting a set without an empty tail keeps its capacity`() throws {
+        var set = try Bitset([1, 70])
+        set.compact()
+        #expect(Self.members(set) == [1, 70])
+        #expect(set.capacity == 71)
+        try set.remove(70)
+        set.compact()
+        #expect(set.capacity == 64)
+        #expect(throws: Bitset.Error.self) { try set.remove(70) }
+    }
+
+    @Test
+    func `an offset past every position finds no member`() throws {
+        let set = try Bitset([1, 70])
+        let far = Difference.positive(Difference.Magnitude(Cardinal(UInt.max)))
+        #expect(set.member(offset: far, from: 0) == nil)
+        #expect(set.member(offset: Difference(exactly: Int.max), from: 0) == nil)
+        #expect(set.member(offset: Difference(exactly: Int.min), from: Ordinal(UInt.max)) == nil)
+        #expect(set.first(from: Ordinal(UInt.max)) == nil)
+        #expect(set.last(before: Ordinal(UInt.max)) == 70)
+    }
+
     @Test(arguments: [(members: [], words: 0), (members: [63], words: 1), (members: [64], words: 2), (members: [1, 200], words: 4)])
     func `the occupied word count ends at the last word with a member`(_ row: (members: [Int], words: Int)) throws {
         var set = try Bitset(row.members)

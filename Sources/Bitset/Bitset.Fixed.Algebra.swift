@@ -2,7 +2,7 @@ extension Bitset.Fixed {
 
     @inlinable
     public var algebra: Algebra {
-        Algebra(storage: storage, capacity: capacity)
+        Algebra(self)
     }
 }
 
@@ -10,15 +10,11 @@ extension Bitset.Fixed {
 
     public struct Algebra: Sendable {
         @usableFromInline
-        let storage: ContiguousArray<UInt>
+        let operand: Bitset.Fixed
 
         @usableFromInline
-        let capacity: Int
-
-        @usableFromInline
-        init(storage: ContiguousArray<UInt>, capacity: Int) {
-            self.storage = storage
-            self.capacity = capacity
+        init(_ operand: Bitset.Fixed) {
+            self.operand = operand
         }
     }
 }
@@ -27,37 +23,28 @@ extension Bitset.Fixed.Algebra {
 
     @inlinable
     public func union(_ other: Bitset.Fixed) -> Bitset.Fixed {
-        precondition(capacity == other.capacity)
-        var resultStorage = storage
-        for i in resultStorage.indices {
-            resultStorage[i] |= other.storage[i]
-        }
-        return Bitset.Fixed(__storage: resultStorage, capacity: capacity)
+        var result = operand
+        result.members.formUnion(other.members)
+        return result
     }
 
     @inlinable
     public func intersection(_ other: Bitset.Fixed) -> Bitset.Fixed {
-        precondition(capacity == other.capacity)
-        var resultStorage = storage
-        for i in resultStorage.indices {
-            resultStorage[i] &= other.storage[i]
-        }
-        return Bitset.Fixed(__storage: resultStorage, capacity: capacity)
+        var result = operand
+        result.members.formIntersection(other.members)
+        return result
     }
 
     @inlinable
     public func subtract(_ other: Bitset.Fixed) -> Bitset.Fixed {
-        precondition(capacity == other.capacity)
-        var resultStorage = storage
-        for i in resultStorage.indices {
-            resultStorage[i] &= ~other.storage[i]
-        }
-        return Bitset.Fixed(__storage: resultStorage, capacity: capacity)
+        var result = operand
+        result.members.subtract(other.members)
+        return result
     }
 
     @inlinable
     public var symmetric: Symmetric {
-        Symmetric(storage: storage, capacity: capacity)
+        Symmetric(operand)
     }
 }
 

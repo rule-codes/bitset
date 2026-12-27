@@ -24,8 +24,12 @@ public struct Bitset: Sendable {
         guard capacity >= 0 else {
             throw .invalidCapacity(.init())
         }
-        let wordCount = Self.storageWordCount(for: capacity)
-        self.storage = ContiguousArray(repeating: 0, count: wordCount)
+        self.init(zeroed: capacity)
+    }
+
+    @usableFromInline
+    init(zeroed capacity: Int) {
+        self.storage = ContiguousArray(repeating: 0, count: Swift.max(0, Self.storageWordCount(for: capacity)))
         self.storedCapacity = capacity
     }
 
@@ -43,8 +47,9 @@ extension Bitset {
 
     @usableFromInline
     static func storageWordCount(for capacity: Int) -> Int {
-        precondition(capacity >= 0)
-        return capacity / bitsPerWord + (capacity % bitsPerWord == 0 ? 0 : 1)
+        let bits = UInt(clamping: capacity)
+        let width = UInt(UInt.bitWidth)
+        return Int(bitPattern: bits / width &+ (bits % width == 0 ? 0 : 1))
     }
 
     @usableFromInline
@@ -64,7 +69,7 @@ extension Bitset {
     public var count: Int {
         var total = 0
         for word in storage {
-            total += word.nonzeroBitCount
+            total &+= word.nonzeroBitCount
         }
         return total
     }
@@ -87,11 +92,57 @@ extension Bitset {
 
     @inlinable
     func contains(bit member: Int) -> Bool {
-        guard member >= 0 && member < capacity else { return false }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        return (storage[wordIndex] & mask) != 0
+        guard let word = word(Self.index(bit: member)) else { return false }
+        return word & Self.mask(bit: member) != 0
+    }
+}
+
+extension Bitset {
+
+    @inlinable
+    func word(_ index: Int) -> UInt? {
+        index >= 0 && index < storage.count ? storage[index] : nil
+    }
+
+    @inlinable
+    @discardableResult
+    mutating func update(word index: Int, _ change: (inout UInt) -> Void) -> Bool {
+        guard index >= 0 && index < storage.count else { return false }
+        change(&storage[index])
+        return true
+    }
+
+    @inlinable
+    mutating func set(bit member: Int) -> Bool {
+        let mask = Self.mask(bit: member)
+        var wasSet = false
+        update(word: Self.index(bit: member)) { word in
+            wasSet = word & mask != 0
+            word |= mask
+        }
+        return !wasSet
+    }
+
+    @inlinable
+    mutating func unset(bit member: Int) -> Bool {
+        let mask = Self.mask(bit: member)
+        var wasSet = false
+        update(word: Self.index(bit: member)) { word in
+            wasSet = word & mask != 0
+            word &= ~mask
+        }
+        return wasSet
+    }
+
+    @inlinable
+    static func index(bit member: Int) -> Int {
+        let word = UInt(truncatingIfNeeded: member) / UInt(UInt.bitWidth)
+        return Int(bitPattern: word)
+    }
+
+    @inlinable
+    static func mask(bit member: Int) -> UInt {
+        1 &<< (member % bitsPerWord)
     }
 }
 
@@ -111,15 +162,11 @@ extension Bitset {
         }
 
         if member >= capacity {
-            grow(toInclude: member)
+            let newCapacity = member + 1
+            extend(toWordCount: Self.storageWordCount(for: newCapacity), capacity: newCapacity)
         }
 
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        let wasSet = (storage[wordIndex] & mask) != 0
-        storage[wordIndex] |= mask
-        return !wasSet
+        return set(bit: member)
     }
 
     @inlinable
@@ -134,12 +181,7 @@ extension Bitset {
         guard member >= 0 && member < capacity else {
             throw .bounds(.init(bit: member, capacity: capacity))
         }
-        let wordIndex = member / Self.bitsPerWord
-        let bitIndex = member % Self.bitsPerWord
-        let mask: UInt = 1 << bitIndex
-        let wasSet = (storage[wordIndex] & mask) != 0
-        storage[wordIndex] &= ~mask
-        return wasSet
+        return unset(bit: member)
     }
 
     @inlinable
@@ -148,44 +190,23 @@ extension Bitset {
             storage[i] = 0
         }
     }
-
-    @usableFromInline
-    mutating func grow(toInclude member: Int) {
-        let newCapacity = member + 1
-        let newWordCount = Self.storageWordCount(for: newCapacity)
-        let oldWordCount = storage.count
-
-        if newWordCount > oldWordCount {
-            storage.append(contentsOf: repeatElement(0, count: newWordCount - oldWordCount))
-        }
-        storedCapacity = newCapacity
-    }
 }
 
 extension Bitset {
 
     @inlinable
     public var min: Ordinal? {
-        for wordIndex in storage.indices {
-            let word = storage[wordIndex]
-            if word != 0 {
-                let lowestBit = word.trailingZeroBitCount
-                let element = wordIndex * Self.bitsPerWord + lowestBit
-                return element < capacity ? Ordinal(UInt(bitPattern: element)) : nil
-            }
-        }
-        return nil
+        first(from: .zero)
     }
 
     @inlinable
     public var max: Ordinal? {
-        for wordIndex in storage.indices.reversed() {
-            let word = storage[wordIndex]
+        var index = storage.count &- 1
+        while let word = word(index) {
             if word != 0 {
-                let highestBit = UInt.bitWidth - 1 - word.leadingZeroBitCount
-                let element = wordIndex * Self.bitsPerWord + highestBit
-                return element < capacity ? Ordinal(UInt(bitPattern: element)) : nil
+                return Self.ordinal(word: index, bit: UInt.bitWidth &- 1 &- word.leadingZeroBitCount)
             }
+            index &-= 1
         }
         return nil
     }
@@ -213,12 +234,8 @@ extension Bitset {
     public func forEach(_ body: (Ordinal) -> Void) {
         for (wordIndex, var word) in storage.enumerated() {
             while word != 0 {
-                let bitIndex = word.trailingZeroBitCount
-                let globalIndex = wordIndex * Self.bitsPerWord + bitIndex
-                if globalIndex < capacity {
-                    body(Ordinal(UInt(bitPattern: globalIndex)))
-                }
-                word &= word - 1
+                body(Self.ordinal(word: wordIndex, bit: word.trailingZeroBitCount))
+                word &= word &- 1
             }
         }
     }
@@ -248,12 +265,10 @@ extension Bitset: Swift::Hashable {
 
     @inlinable
     public func hash(into hasher: inout Hasher) {
-        var significant = storage.count
-        while significant > 0 && storage[significant - 1] == 0 {
-            significant -= 1
-        }
-        storage.prefix(significant).forEach { word in
-            hasher.combine(word)
+        let count = occupiedWordCount
+        for index in storage.indices {
+            guard index < count else { return }
+            hasher.combine(storage[index])
         }
     }
 }
@@ -262,31 +277,45 @@ extension Bitset {
 
     @inlinable
     public mutating func formUnion(_ other: Bitset) {
+        guard !other.storage.isEmpty else { return }
         extend(toWordCount: other.storage.count, capacity: other.storedCapacity)
-        for index in other.storage.indices {
-            storage[index] |= other.storage[index]
+        let source = other.storage.span
+        var words = storage.mutableSpan
+        for index in words.indices {
+            guard index < source.count else { return }
+            words[index] |= source[index]
         }
     }
 
     @inlinable
     public mutating func formIntersection(_ other: Bitset) {
-        for index in storage.indices {
-            storage[index] &= other.word(at: Ordinal(UInt(index)))
+        for index in other.storage.indices {
+            guard index < storage.count else { return }
+            storage[index] &= other.storage[index]
+        }
+        var index = other.storage.count
+        while update(word: index, { $0 = 0 }) {
+            index &+= 1
         }
     }
 
     @inlinable
     public mutating func subtract(_ other: Bitset) {
-        for index in 0..<Swift.min(storage.count, other.storage.count) {
+        for index in other.storage.indices {
+            guard index < storage.count else { return }
             storage[index] &= ~other.storage[index]
         }
     }
 
     @inlinable
     public mutating func formSymmetricDifference(_ other: Bitset) {
+        guard !other.storage.isEmpty else { return }
         extend(toWordCount: other.storage.count, capacity: other.storedCapacity)
-        for index in other.storage.indices {
-            storage[index] ^= other.storage[index]
+        let source = other.storage.span
+        var words = storage.mutableSpan
+        for index in words.indices {
+            guard index < source.count else { return }
+            words[index] ^= source[index]
         }
     }
 
@@ -304,39 +333,38 @@ extension Bitset {
     @inlinable
     public init(words: some Swift.Sequence<UInt>) {
         let storage = ContiguousArray(words)
-        self.init(__storage: storage, capacity: storage.count * UInt.bitWidth)
+        self.init(__storage: storage, capacity: storage.count &* UInt.bitWidth)
     }
 
     @inlinable
     public var occupiedWordCount: Int {
-        var count = storage.count
-        while count > 0 && storage[count - 1] == 0 {
-            count -= 1
+        var index = storage.count &- 1
+        while let word = word(index) {
+            if word != 0 { return index &+ 1 }
+            index &-= 1
         }
-        return count
+        return 0
     }
 
     @inlinable
     public var words: Swift::ArraySlice<UInt> {
-        storage[..<occupiedWordCount]
+        guard let last = storage.lastIndex(where: { $0 != 0 }) else { return [] }
+        return storage[...last]
     }
 
     @inlinable
     public func word(at index: Ordinal) -> UInt {
-        let position = Self.position(index)
-        return position < storage.count ? storage[position] : 0
+        word(Self.position(index)) ?? 0
     }
 
     @inlinable
     public mutating func compact() {
-        let count = occupiedWordCount
-        guard count < storage.count else { return }
-        storage.removeLast(storage.count - count)
-        storedCapacity = Swift.min(storedCapacity, count * UInt.bitWidth)
+        storage.removeLast(storage.count &- occupiedWordCount)
+        storedCapacity = Swift.min(storedCapacity, storage.count &* UInt.bitWidth)
     }
 
     @inlinable
     public mutating func reserve(minimum: Cardinal) {
-        storage.reserveCapacity(Self.storageWordCount(for: Int(bitPattern: minimum)))
+        storage.reserveCapacity(Self.storageWordCount(for: Self.position(Ordinal(minimum))))
     }
 }

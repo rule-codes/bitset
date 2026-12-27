@@ -19,29 +19,9 @@ extension Bitset.Algebra.Symmetric {
 
     @inlinable
     public func difference(_ other: Bitset) -> Bitset {
-        var resultStorage = storage
-        var resultCapacity = capacity
-
-        if other.storedCapacity > capacity {
-            let newCapacity = other.storedCapacity
-            let newWordCount = other.storage.count
-            let oldWordCount = resultStorage.count
-
-            if newWordCount > oldWordCount {
-                resultStorage.reserveCapacity(newWordCount)
-                for _ in oldWordCount..<newWordCount {
-                    resultStorage.append(0)
-                }
-            }
-            resultCapacity = newCapacity
-        }
-
-        let minWords = Swift::min(resultStorage.count, other.storage.count)
-        for i in 0..<minWords {
-            resultStorage[i] ^= other.storage[i]
-        }
-
-        return Bitset(__storage: resultStorage, capacity: resultCapacity)
+        var result = Bitset(__storage: storage, capacity: capacity)
+        result.formSymmetricDifference(other)
+        return result
     }
 }
 

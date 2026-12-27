@@ -7,14 +7,14 @@ extension Bitset {
     public func first(from start: Ordinal) -> Ordinal? {
         let start = Self.position(start)
         var index = start / UInt.bitWidth
-        guard index < storage.count else { return nil }
-        var word = storage[index] & ~Self.low(start - index * UInt.bitWidth)
-        while word == 0 {
+        guard var members = word(index) else { return nil }
+        members &= ~Self.low(start % UInt.bitWidth)
+        while members == 0 {
             index &+= 1
-            guard index < storage.count else { return nil }
-            word = storage[index]
+            guard let word = word(index) else { return nil }
+            members = word
         }
-        return Self.ordinal(word: index, bit: word.trailingZeroBitCount)
+        return Self.ordinal(word: index, bit: members.trailingZeroBitCount)
     }
 
     @inlinable
@@ -26,45 +26,54 @@ extension Bitset {
     public func member(offset: Difference, from position: Ordinal) -> Ordinal? {
         guard let offset = Int(exactly: offset) else { return nil }
         let start = Self.position(position)
-        let first = Swift.min(start / UInt.bitWidth, storage.count)
-        let split = Self.low(start - first * UInt.bitWidth)
+        let split = Self.low(start % UInt.bitWidth)
+        return offset >= 0
+            ? member(skipping: offset, from: start / UInt.bitWidth, below: split)
+            : member(skippingBack: -(offset + 1), from: start / UInt.bitWidth, below: split)
+    }
 
-        if offset >= 0 {
-            var remaining = offset
-            var index = first
-            while index < storage.count {
-                var word = storage[index]
-                if index == first { word &= ~split }
-                let count = word.nonzeroBitCount
-                if remaining < count {
-                    for _ in 0..<remaining { word &= word &- 1 }
-                    return Self.ordinal(word: index, bit: word.trailingZeroBitCount)
+    @inlinable
+    func member(skipping count: Int, from first: Int, below split: UInt) -> Ordinal? {
+        var remaining = count
+        var index = first
+        while var word = word(index) {
+            if index == first { word &= ~split }
+            let members = word.nonzeroBitCount
+            if remaining < members {
+                while remaining > 0 {
+                    word &= word &- 1
+                    remaining &-= 1
                 }
-                remaining -= count
-                index += 1
+                return Self.ordinal(word: index, bit: word.trailingZeroBitCount)
             }
-        } else {
-            var remaining = -(offset + 1)
-            var index = Swift.min(first, storage.endIndex - 1)
-            while index >= 0 {
-                var word = storage[index]
-                if index == first { word &= split }
-                let count = word.nonzeroBitCount
-                if remaining < count {
-                    for _ in 0..<remaining {
-                        word &= ~(1 &<< (UInt.bitWidth - 1 - word.leadingZeroBitCount))
-                    }
-                    return Self.ordinal(word: index, bit: UInt.bitWidth - 1 - word.leadingZeroBitCount)
-                }
-                remaining -= count
-                index -= 1
-            }
+            remaining &-= members
+            index &+= 1
         }
         return nil
     }
 
-    @usableFromInline
+    @inlinable
+    func member(skippingBack count: Int, from first: Int, below split: UInt) -> Ordinal? {
+        var remaining = count
+        var index = Swift.min(first, storage.count &- 1)
+        while var word = word(index) {
+            if index == first { word &= split }
+            let members = word.nonzeroBitCount
+            if remaining < members {
+                while remaining > 0 {
+                    word &= ~(1 &<< (UInt.bitWidth &- 1 &- word.leadingZeroBitCount))
+                    remaining &-= 1
+                }
+                return Self.ordinal(word: index, bit: UInt.bitWidth &- 1 &- word.leadingZeroBitCount)
+            }
+            remaining &-= members
+            index &-= 1
+        }
+        return nil
+    }
+
+    @inlinable
     static func ordinal(word index: Int, bit: Int) -> Ordinal {
-        Ordinal(UInt(bitPattern: index * UInt.bitWidth + bit))
+        Ordinal(UInt(bitPattern: index &* UInt.bitWidth &+ bit))
     }
 }

@@ -5,10 +5,7 @@ extension Bitset: Swift::Sequence {
 
     public struct Iterator: Iterator::Iterator.`Protocol`, IteratorProtocol, Sendable {
         @usableFromInline
-        let storage: ContiguousArray<UInt>
-
-        @usableFromInline
-        let capacity: Int
+        let members: Bitset
 
         @usableFromInline
         var wordIndex: Int
@@ -17,30 +14,21 @@ extension Bitset: Swift::Sequence {
         var currentWord: UInt
 
         @usableFromInline
-        init(storage: ContiguousArray<UInt>, capacity: Int) {
-            self.storage = storage
-            self.capacity = capacity
-            self.wordIndex = 0
-            self.currentWord = storage.isEmpty ? 0 : storage[0]
-        }
-
-        @usableFromInline
-        init(storage: ContiguousArray<UInt>, capacity: Int, from start: Int) {
-            self.storage = storage
-            self.capacity = capacity
-            self.wordIndex = Swift.min(start / UInt.bitWidth, storage.count)
-            self.currentWord = wordIndex < storage.count ? storage[wordIndex] & ~Bitset.low(start % UInt.bitWidth) : 0
+        init(_ members: Bitset, from start: Int) {
+            self.members = members
+            self.wordIndex = start / UInt.bitWidth
+            self.currentWord = (members.word(wordIndex) ?? 0) & ~Bitset.low(start % UInt.bitWidth)
         }
     }
 
     @inlinable
     public func makeIterator() -> Iterator {
-        Iterator(storage: storage, capacity: capacity)
+        Iterator(self, from: 0)
     }
 
     @inlinable
     public func makeIterator(from start: Ordinal) -> Iterator {
-        Iterator(storage: storage, capacity: capacity, from: Self.position(start))
+        Iterator(self, from: Self.position(start))
     }
 }
 

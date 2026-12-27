@@ -20,6 +20,7 @@ extension `Bitset.Variants+Builder Tests`.`Static bitset builders preserve membe
             }
             #expect(b.contains(5))
             #expect(b.count == 3)
+            #expect(!b.isEmpty)
         }
     }
 
