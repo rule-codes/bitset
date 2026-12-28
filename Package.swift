@@ -31,6 +31,7 @@ let package = Package(
             url: "https://github.com/rule-codes/iterator",
             branch: "main"
         ),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
     ],
     targets: [
         .target(
@@ -49,6 +50,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Iterator", package: "iterator"),
                 .target(name: "Bitset"),
+                .product(name: "Random", package: "random"),
             ],
             path: "Tests/Bitset Tests"
         ),

@@ -1,24 +1,13 @@
 import Bitset
+import Random
 import Testing
 
 @Suite
 struct `Bitset Word Operation Tests` {
 
-    struct Generator: RandomNumberGenerator {
-        var state: UInt64
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var value = state
-            value = (value ^ (value >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            value = (value ^ (value >> 27)) &* 0x94D0_49BB_1331_11EB
-            return value ^ (value >> 31)
-        }
-    }
-
     static let limits = [0, 1, 63, 64, 65, 127, 128, 129, 300]
 
-    static func random(below limit: Int, _ generator: inout Generator) throws -> (Bitset, Set<Int>) {
+    static func random(below limit: Int, _ generator: inout Random.Splitmix64) throws -> (Bitset, Set<Int>) {
         let model = Set((0..<limit).filter { _ in Bool.random(using: &generator) })
         return (try Bitset(model.sorted()), model)
     }
@@ -33,7 +22,7 @@ struct `Bitset Word Operation Tests` {
 
     @Test(arguments: limits, limits)
     func `forming with a set matches the model`(_ first: Int, _ second: Int) throws {
-        var generator = Generator(state: UInt64(first * 1000 + second))
+        var generator = Random.Splitmix64(seed: UInt64(first * 1000 + second))
         let (a, x) = try Self.random(below: first, &generator)
         let (b, y) = try Self.random(below: second, &generator)
 
@@ -56,7 +45,7 @@ struct `Bitset Word Operation Tests` {
 
     @Test(arguments: limits)
     func `forming with a range matches the model`(_ limit: Int) throws {
-        var generator = Generator(state: UInt64(limit))
+        var generator = Random.Splitmix64(seed: UInt64(limit))
         for _ in 0..<60 {
             let (a, x) = try Self.random(below: limit, &generator)
             let lower = Int.random(in: 0...320, using: &generator)
@@ -86,7 +75,7 @@ struct `Bitset Word Operation Tests` {
 
     @Test(arguments: limits)
     func `positions match the sorted members`(_ limit: Int) throws {
-        var generator = Generator(state: UInt64(limit &+ 7))
+        var generator = Random.Splitmix64(seed: UInt64(limit &+ 7))
         let (set, model) = try Self.random(below: limit, &generator)
         let sorted = model.sorted()
         for position in 0...(limit + 70) {
