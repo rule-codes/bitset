@@ -7,15 +7,15 @@
     "writer": 10055
   },
   {
-    "place": "Sources/Bitset/Bitset.swift extend unseen",
-    "digest": "2df011e2980210fc-36cb7da8039dd670",
+    "place": "Sources/Bitset/Bitset.swift extend precondition",
+    "digest": "0bda3a6c8b1420b0-d835d0e2bd8c4551",
     "claim": "safe",
     "reason": "repeatElement(_:count:) takes every count of 0 or more. The line before, `if count > storage.count`, leaves a difference of 1 or more, and it is at most count, because storage.count is never negative, so the subtraction cannot overflow. An array of zeros in its place would allocate a second time.",
-    "writer": 10055
+    "writer": 11691
   },
   {
     "place": "Sources/Bitset/Bitset.swift compact precondition",
-    "digest": "3acb150c10f995dc-378cc051f01c1e9d",
+    "digest": "3acb150c10f995dc-ae3f3c18d704c42c",
     "claim": "safe",
     "reason": "removeLast(_:) takes every number from 0 to storage.count. occupiedWordCount returns 0 or `index &+ 1`, where index starts at `storage.count &- 1` and only goes down, and word(_:) returned a word at it, so it is 0 or more. The difference is therefore from 0 to storage.count. Removing one word at a time, which the tool can prove, made a long empty tail 3.5 times slower to drop.",
     "writer": 10055
