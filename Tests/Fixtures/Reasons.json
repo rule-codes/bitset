@@ -1,12 +1,5 @@
 [
   {
-    "place": "Sources/Bitset/Bitset.Static.swift merged index",
-    "digest": "539844e29dae61d8-fd4dc0818a16b3f3",
-    "claim": "safe",
-    "reason": "index comes from result.storage.indices, and result is a copy of self. self and other are both Self, whose stored property `var storage: InlineArray<wordCount, UInt>` gives both arrays the same number of words, so an index of one is an index of the other. A test of the index would add a branch that never runs.",
-    "writer": 10055
-  },
-  {
     "place": "Sources/Bitset/Bitset.swift extend precondition",
     "digest": "0bda3a6c8b1420b0-d835d0e2bd8c4551",
     "claim": "safe",
