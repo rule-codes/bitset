@@ -6,7 +6,7 @@
     import Testing
 
     extension Allocations {
-        static let member: Ordinal = Ordinal(UInt(3))
+        static let member: Ordinal = 3
 
         static func bitset() -> Bitset {
             do throws(Bitset.Error) {

@@ -100,7 +100,7 @@ struct `Bitset Word Operation Tests` {
         set.compact()
         #expect(set.words.count == 3)
         #expect(set.capacity == 192)
-        set.reserve(minimum: Cardinal(UInt(1000)))
+        set.reserve(minimum: Cardinal(1000))
         #expect(Self.members(set) == [0, 2, 128])
     }
 
@@ -141,12 +141,12 @@ struct `Bitset Word Operation Tests` {
     @Test
     func `an offset past every position finds no member`() throws {
         let set = try Bitset([1, 70])
-        let far = Difference.positive(Difference.Magnitude(Cardinal(UInt.max)))
+        let far = Difference.positive(Difference.Magnitude(Cardinal.max))
         #expect(set.member(offset: far, from: 0) == nil)
         #expect(set.member(offset: Difference(exactly: Int.max), from: 0) == nil)
-        #expect(set.member(offset: Difference(exactly: Int.min), from: Ordinal(UInt.max)) == nil)
-        #expect(set.first(from: Ordinal(UInt.max)) == nil)
-        #expect(set.last(before: Ordinal(UInt.max)) == 70)
+        #expect(set.member(offset: Difference(exactly: Int.min), from: Ordinal.max) == nil)
+        #expect(set.first(from: Ordinal.max) == nil)
+        #expect(set.last(before: Ordinal.max) == 70)
     }
 
     @Test(arguments: [(members: [], words: 0), (members: [63], words: 1), (members: [64], words: 2), (members: [1, 200], words: 4)])
